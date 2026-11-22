@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3] - unreleased (draft)
+
+- Add optional graph-based binning with MetaCoAG 1.3.0 (`Graph-based binning with MetaCoAG`: `No` (default), `MEGAHIT` or `metaSPAdes`). Its bins join the candidate bins of Binette and DAS Tool.
+- For MEGAHIT assemblies, rebuild the assembly graph from the contigs with `megahit_toolkit contig2fastg`, using the k-mer size in the contig names.
+- Add optional `metaSPAdes assembly graphs` and `metaSPAdes contig paths` inputs for metaSPAdes graphs.
+
 ## [1.2] - 2026-11-11
 
 - Update MaxBin2 to 2.2.7+galaxy7. A sample with too few marker genes now gives an empty bin collection instead of failing the job.
