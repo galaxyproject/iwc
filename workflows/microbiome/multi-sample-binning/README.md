@@ -28,6 +28,10 @@ Two details are worth knowing before starting:
 - **Run COMEBin?**, **Run SemiBin?**, **Run CONCOCT?**, **Run MetaBAT2?** and **Run MaxBin2?** (default: `Yes`): enable or skip each binner independently.
   - Keep at least one binner enabled.
   - COMEBin is the most time- and resource-consuming binner.
+- **Graph-based binning with MetaCoAG** (default: `No`): `No`, `MEGAHIT` or `metaSPAdes`. Adds MetaCoAG, which also uses the assembly graph, as an extra candidate binner; it gets the depth of every read sample.
+  - `MEGAHIT`: the graph is rebuilt from the contigs, which must keep MEGAHIT's names (`k141_…`).
+  - `metaSPAdes`: provide the graphs and contig paths below. Keep `No` for custom assemblies.
+- **metaSPAdes assembly graphs** and **metaSPAdes contig paths** (optional): `assembly_graph_with_scaffolds.gfa` and `contigs.paths` per assembly, same identifiers as the assemblies.
 - **Bin refinement tool** (default: `Binette`): `Binette`, `DAS Tool` or `Both`.
 - **CheckM2 Database**: the CheckM2 reference database Binette uses to assess bin quality.
 - **Minimum MAG completeness percentage** (default: 40): the minimum bin completeness used by Binette. It does not filter DAS Tool output.
@@ -58,6 +62,7 @@ Each assembly is binned separately by every enabled binner.
 | MetaBAT2 | Contig composition and cross-sample coverage |
 | MaxBin2 | Contig composition, cross-sample coverage and marker genes |
 | COMEBin | Deep-learning binning from contig sequence and coverage; optional |
+| MetaCoAG | Contig composition, multi-sample coverage, single-copy marker genes and the assembly graph; off by default |
 
 A binner set to `No` is skipped, and its candidate results are replaced by empty collections so that the refinement steps keep their structure. Raw binner outputs are only available for binners that ran.
 
