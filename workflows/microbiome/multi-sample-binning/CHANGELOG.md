@@ -1,10 +1,10 @@
 # Changelog
 
-## [1.3] - unreleased (draft)
+## [1.3] - 2026-11-23
 
 - Add optional graph-based binning with MetaCoAG 1.3.0 (`Graph-based binning with MetaCoAG`: `No` (default), `MEGAHIT` or `metaSPAdes`), using the mean depth of every read sample. Its bins join the candidate bins of Binette and DAS Tool.
 - For MEGAHIT assemblies, rebuild the assembly graph from the contigs with `megahit_toolkit contig2fastg`, using the k-mer size in the contig names.
-- Add optional `metaSPAdes assembly graphs` and `metaSPAdes contig paths` inputs.
+- Add optional `metaSPAdes assembly graphs` and `metaSPAdes contig paths` inputs. MetaCoAG is skipped when they are missing.
 
 ## [1.2] - 2026-11-11
 

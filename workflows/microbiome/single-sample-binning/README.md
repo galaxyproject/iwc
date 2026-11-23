@@ -31,7 +31,7 @@ Prefer multi-sample binning when resources allow and the samples come from relat
   - `MEGAHIT`: the graph is rebuilt from the contigs. The contigs must keep MEGAHIT's names (`k141_…`), whose prefix gives the k-mer size of the graph.
   - `metaSPAdes`: provide the graphs and contig paths below.
   - Keep `No` for custom assemblies, which have no graph.
-- **metaSPAdes assembly graphs** and **metaSPAdes contig paths** (optional): the `assembly_graph_with_scaffolds.gfa` and `contigs.paths` of each assembly, with the same identifiers as the assemblies. Only needed with `metaSPAdes`.
+- **metaSPAdes assembly graphs** and **metaSPAdes contig paths** (optional): the `assembly_graph_with_scaffolds.gfa` and `contigs.paths` of each assembly, for example the `metaSPAdes assembly graph with scaffolds` and `metaSPAdes contig paths` outputs of the Metagenomic Assembly workflow. Both collections must contain the same elements in the same order as **Assemblies**, because Galaxy pairs the collections by position. Only used with `metaSPAdes`. If either is missing, MetaCoAG is skipped and the other binners run as usual.
 - **Environment for the built-in model (SemiBin)** (default: `global`): the pretrained model environment used by SemiBin in single-sample mode.
 - **Bin refinement tool** (default: `Binette`): `Binette`, `DAS Tool` or `Both`.
 - **CheckM2 Database**: the CheckM2 reference database Binette uses to assess bin quality.

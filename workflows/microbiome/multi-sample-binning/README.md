@@ -31,7 +31,7 @@ Two details are worth knowing before starting:
 - **Graph-based binning with MetaCoAG** (default: `No`): `No`, `MEGAHIT` or `metaSPAdes`. Adds MetaCoAG, which also uses the assembly graph, as an extra candidate binner; it gets the depth of every read sample.
   - `MEGAHIT`: the graph is rebuilt from the contigs, which must keep MEGAHIT's names (`k141_…`).
   - `metaSPAdes`: provide the graphs and contig paths below. Keep `No` for custom assemblies.
-- **metaSPAdes assembly graphs** and **metaSPAdes contig paths** (optional): `assembly_graph_with_scaffolds.gfa` and `contigs.paths` per assembly, same identifiers as the assemblies.
+- **metaSPAdes assembly graphs** and **metaSPAdes contig paths** (optional): the `assembly_graph_with_scaffolds.gfa` and `contigs.paths` of each assembly, for example the `metaSPAdes assembly graph with scaffolds` and `metaSPAdes contig paths` outputs of the Metagenomic Assembly workflow. Both collections must contain the same elements in the same order as **Assemblies**, because Galaxy pairs the collections by position. Only used with `metaSPAdes`. If either is missing, MetaCoAG is skipped and the other binners run as usual.
 - **Bin refinement tool** (default: `Binette`): `Binette`, `DAS Tool` or `Both`.
 - **CheckM2 Database**: the CheckM2 reference database Binette uses to assess bin quality.
 - **Minimum MAG completeness percentage** (default: 40): the minimum bin completeness used by Binette. It does not filter DAS Tool output.
