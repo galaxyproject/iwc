@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.6] - 2026-11-30
+
+### Automatic update
+- `toolshed.g2.bx.psu.edu/repos/iuc/ampvis2_load/ampvis2_load/2.8.11+galaxy4` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/ampvis2_load/ampvis2_load/2.8.11+galaxy5`
+
 ## [0.5] - 2026-09-28
 
 ### Automatic update
