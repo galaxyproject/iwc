@@ -36,7 +36,7 @@ Provide raw `Paired-end short reads` as a `list:paired` collection, with one pai
 
 When supplying Nanopore reads, provide exactly one dataset per short-read sample, with the same identifiers in the same order. Partial long-read collections are not supported by the current positional fallback mapping. For PacBio inputs, use the standalone MAG-generation workflow instead; this end-to-end interface exposes Nanopore only.
 
-**Current database limitation:** the run form still requires installed entries for `Host or contaminant genome (long reads)`, `GTDB-Tk Database`, `kMetaShot Database`, `Plasmid detection database`, `Bacterial genome annotation database` and `AMRFinderPlus database`, even when their branches are disabled. Disabling a branch does not currently remove these run-form requirements.
+**Databases of optional branches:** `Host or contaminant genome (long reads)`, `GTDB-Tk Database`, `kMetaShot Database`, `Plasmid detection database`, `Bacterial genome annotation database` and `AMRFinderPlus database` are optional inputs. Leave them empty when the long-read branch or the matching annotation workflow is disabled; set them when you enable it, otherwise that branch fails.
 
 The run form groups the controls in this order:
 
