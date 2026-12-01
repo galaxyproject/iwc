@@ -27,6 +27,11 @@ Prefer multi-sample binning when resources allow and the samples come from relat
 - **Run COMEBin?**, **Run SemiBin?**, **Run CONCOCT?**, **Run MetaBAT2?** and **Run MaxBin2?** (default: `Yes`): enable or skip each binner independently.
   - Keep at least one binner enabled.
   - COMEBin is the most time- and resource-consuming binner.
+- **Graph-based binning with MetaCoAG** (default: `No`): `No`, `MEGAHIT` or `metaSPAdes`. Adds MetaCoAG, which also uses the assembly graph, as an extra candidate binner.
+  - `MEGAHIT`: the graph is rebuilt from the contigs. The contigs must keep MEGAHIT's names (`k141_…`), whose prefix gives the k-mer size of the graph.
+  - `metaSPAdes`: provide the graphs and contig paths below.
+  - Keep `No` for custom assemblies, which have no graph.
+- **metaSPAdes assembly graphs** and **metaSPAdes contig paths** (optional): the `assembly_graph_with_scaffolds.gfa` and `contigs.paths` of each assembly, for example the `metaSPAdes assembly graph with scaffolds` and `metaSPAdes contig paths` outputs of the Metagenomic Assembly workflow. Both collections must contain the same elements in the same order as **Assemblies**, because Galaxy pairs the collections by position. Only used with `metaSPAdes`. If either is missing, MetaCoAG is skipped and the other binners run as usual.
 - **Environment for the built-in model (SemiBin)** (default: `global`): the pretrained model environment used by SemiBin in single-sample mode.
 - **Bin refinement tool** (default: `Binette`): `Binette`, `DAS Tool` or `Both`.
 - **CheckM2 Database**: the CheckM2 reference database Binette uses to assess bin quality.
@@ -42,6 +47,7 @@ This step produces the coverage information every binner needs.
    For MaxBin2, the matrix is reduced to the contig name and its total average depth, without the header line. MaxBin2 reads the first number after the contig name as its abundance, so the full matrix would make it use the contig length instead.
 3. CONCOCT additionally needs the coverage of its contig fragments, which is computed separately, and the mean read length, which is estimated from both mates of every sample with SeqKit statistics. The estimate is the read-count-weighted mean (total bases divided by total reads), not an average of the per-sample means. No manual read length is required.
 4. COMEBin expects each sample's alignments nested in a collection, which is prepared here.
+5. MetaCoAG (when enabled) gets the contig name and mean depth of each read sample, without the header line.
 
 ## Step 2: Binning
 
@@ -54,6 +60,9 @@ Each assembly is binned separately by every enabled binner.
 | MetaBAT2 | Contig composition and coverage |
 | MaxBin2 | Contig composition, coverage and marker genes |
 | COMEBin | Deep-learning binning from contig sequence and coverage; optional |
+| MetaCoAG | Contig composition, coverage, single-copy marker genes and the connections of the assembly graph; off by default |
+
+For MEGAHIT assemblies, the k-mer size is read from the first contig name and `megahit_toolkit contig2fastg` rebuilds the graph of the final contigs. For metaSPAdes, the assembler's own graph and contig paths are used. The MetaCoAG bins are refined together with the other binners' bins, so the refiner keeps them only where they are better.
 
 A binner set to `No` is skipped, and its candidate results are replaced by empty collections so that the refinement steps keep their structure. Raw binner outputs are only available for binners that ran.
 
