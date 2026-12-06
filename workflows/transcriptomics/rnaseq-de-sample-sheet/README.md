@@ -31,9 +31,9 @@ This workflow runs a DESeq2 differential expression analysis on per-sample count
 
   The analysis reports a single contrast: one level of the primary factor (the last variable of the design formula) against the reference level. If the primary factor has more than two levels, the compared level is the first non-reference level encountered in the order of the count table collection; to compare other levels, reorder the samples or run the workflow again with another reference level.
 
-- **Count tables have header**: Whether the count tables have a header line. Count tables from featureCounts usually have one, while count tables from STAR do not.
 - **Adjusted p-value threshold**: All the genes with an adjusted p-value less than this value are considered as differentially expressed. With a value of 0.05, expect 5% of false positives in the differentially expressed genes list. Default: 0.05.
 - **log2 fold change threshold**: All the genes with an absolute log2 fold change (regardless of up or down regulation) above this value are selected. A log2 fold change of 3 corresponds to an absolute fold change of 8 (2³). Default: 1.0.
+- **Count tables have header**: Whether the count tables have a header line. Count tables from featureCounts usually have one, while count tables from STAR do not.
 
 ## Processing
 
@@ -51,3 +51,9 @@ This workflow runs a DESeq2 differential expression analysis on per-sample count
 - **DESeq2 Plots**: DESeq2 diagnostic plots (PDF).
 - **Volcano Plot of DE genes**: Volcano plot of the DESeq2 results.
 - **Heatmap of log transformed normalized counts** and **Heatmap of Z-scores**: Heatmaps of the significantly differentially expressed genes.
+
+The datasets in the history are named after these outputs.
+
+## Report
+
+The workflow report (the *Report* tab of the workflow invocation) shows the sample sheet, the table of significantly differentially expressed genes, the volcano plot and the Z-score heatmap on one page, with links to the other outputs.

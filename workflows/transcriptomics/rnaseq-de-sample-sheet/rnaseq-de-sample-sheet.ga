@@ -30,7 +30,7 @@
     "license": "MIT",
     "name": "RNA-Seq Differential Expression Analysis from a Sample Sheet with Visualization",
     "report": {
-        "markdown": "\n# Workflow Execution Report\n\n## Workflow Inputs\n```galaxy\ninvocation_inputs()\n```\n\n## Workflow Outputs\n```galaxy\ninvocation_outputs()\n```\n\n## Workflow\n```galaxy\nworkflow_display()\n```\n"
+        "markdown": "# Differential expression report\n\nThe count tables were tested for differential expression with DESeq2. This report shows the results that are usually looked at first. All other outputs are in the history.\n\n## Samples\n\nThe sample sheet as it was used by DESeq2. The design formula and the reference level are listed under \"Inputs and parameters of this run\" at the end of this report.\n\n```galaxy\nhistory_dataset_as_table(input=\"Sample sheet\", compact=true, show_column_headers=false)\n```\n\n## Differential expression\n\n### Significantly differentially expressed genes\n\nGenes that pass both the adjusted p-value and the log2 fold change threshold. A positive log2 fold change means higher expression than in the reference level.\n\n```galaxy\nhistory_dataset_as_table(output=\"Significantly differentially expressed genes\", compact=true, show_column_headers=false)\n```\n\n```galaxy\nhistory_dataset_link(output=\"Annotated DESeq2 results table\", label=\"DESeq2 results for all genes\")\n```\n\n### Volcano plot\n\n```galaxy\nhistory_dataset_display(output=\"Volcano Plot of DE genes\")\n```\n\n### Heatmap of the significantly differentially expressed genes\n\nZ-scores of the normalized counts, per gene.\n\n```galaxy\nhistory_dataset_display(output=\"Heatmap of Z-scores\")\n```\n\n### More results\n\n```galaxy\nhistory_dataset_link(output=\"DESeq2 Plots\", label=\"DESeq2 diagnostic plots: PCA / sample distances / dispersion estimates / MA plot\")\n```\n\n```galaxy\nhistory_dataset_link(output=\"Heatmap of log transformed normalized counts\", label=\"Heatmap of log transformed normalized counts\")\n```\n\n```galaxy\nhistory_dataset_link(output=\"DESeq2 Normalized Counts\", label=\"Normalized counts of all genes\")\n```\n\n## About this run\n\n```galaxy\ninvocation_inputs(collapse=\"Inputs and parameters of this run\")\n```\n\n```galaxy\ninvocation_outputs(collapse=\"All outputs\")\n```\n\n```galaxy\nworkflow_display(collapse=\"Workflow steps\")\n```\n"
     },
     "steps": {
         "0": {
@@ -88,10 +88,37 @@
             "workflow_outputs": []
         },
         "2": {
-            "annotation": "DESeq2 design formula in R formula syntax, e.g. '~ Condition' or '~ Batch_1 + Condition'. Variable names must match sample sheet column names. The last variable is the primary factor tested.",
+            "annotation": "The same annotation GTF used for mapping and counting",
             "content_id": null,
             "errors": null,
             "id": 2,
+            "input_connections": {},
+            "inputs": [
+                {
+                    "description": "The same annotation GTF used for mapping and counting",
+                    "name": "Gene annotation"
+                }
+            ],
+            "label": "Gene annotation",
+            "name": "Input dataset",
+            "outputs": [],
+            "position": {
+                "left": 107.54331804667683,
+                "top": 456.2691910956221
+            },
+            "tool_id": null,
+            "tool_state": "{\"optional\": false, \"tag\": null}",
+            "tool_version": null,
+            "type": "data_input",
+            "uuid": "5e42ffb0-36bd-4ec6-b667-f1eb9bfa73ec",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "3": {
+            "annotation": "DESeq2 design formula in R formula syntax, e.g. '~ Condition' or '~ Batch_1 + Condition'. Variable names must match sample sheet column names. The last variable is the primary factor tested.",
+            "content_id": null,
+            "errors": null,
+            "id": 3,
             "input_connections": {},
             "inputs": [
                 {
@@ -103,8 +130,8 @@
             "name": "Input parameter",
             "outputs": [],
             "position": {
-                "left": 107.54331804667683,
-                "top": 456.2691910956221
+                "left": 167.54331804667683,
+                "top": 568.2691910956221
             },
             "tool_id": null,
             "tool_state": "{\"default\": \"~ Condition\", \"multiple\": false, \"validators\": [{\"message\": \"Design formula must start with ~ and combine sample sheet column names with +, * or :\", \"expression\": \"^~\\\\s*[a-zA-Z][a-zA-Z0-9_.]*(\\\\s*[+*:]\\\\s*[a-zA-Z][a-zA-Z0-9_.]*)*$\", \"negate\": false, \"type\": \"regex\"}], \"parameter_type\": \"text\", \"optional\": false}",
@@ -114,11 +141,11 @@
             "when": null,
             "workflow_outputs": []
         },
-        "3": {
+        "4": {
             "annotation": "Reference level of the primary factor (e.g. the control condition). If left empty, the first level encountered is used as reference.",
             "content_id": null,
             "errors": null,
-            "id": 3,
+            "id": 4,
             "input_connections": {},
             "inputs": [
                 {
@@ -130,41 +157,14 @@
             "name": "Input parameter",
             "outputs": [],
             "position": {
-                "left": 167.54331804667683,
-                "top": 568.2691910956221
+                "left": 110.4753923836675,
+                "top": 680.1854140036991
             },
             "tool_id": null,
             "tool_state": "{\"multiple\": false, \"validators\": [], \"parameter_type\": \"text\", \"optional\": true}",
             "tool_version": null,
             "type": "parameter_input",
             "uuid": "2d37a546-041a-49c5-93d4-438fa2043f2a",
-            "when": null,
-            "workflow_outputs": []
-        },
-        "4": {
-            "annotation": "Usually, count files generated from featureCounts tool have a header line whereas count files from RNA-STAR do not have.",
-            "content_id": null,
-            "errors": null,
-            "id": 4,
-            "input_connections": {},
-            "inputs": [
-                {
-                    "description": "Usually, count files generated from featureCounts tool have a header line whereas count files from RNA-STAR do not have.",
-                    "name": "Count tables have header"
-                }
-            ],
-            "label": "Count tables have header",
-            "name": "Input parameter",
-            "outputs": [],
-            "position": {
-                "left": 110.4753923836675,
-                "top": 680.1854140036991
-            },
-            "tool_id": null,
-            "tool_state": "{\"validators\": [], \"parameter_type\": \"boolean\", \"optional\": false}",
-            "tool_version": null,
-            "type": "parameter_input",
-            "uuid": "9bc4f2ac-eb76-4272-adc8-f288d06656fd",
             "when": null,
             "workflow_outputs": []
         },
@@ -210,37 +210,10 @@
             "workflow_outputs": []
         },
         "6": {
-            "annotation": "The same annotation GTF used for mapping and counting",
-            "content_id": null,
-            "errors": null,
-            "id": 6,
-            "input_connections": {},
-            "inputs": [
-                {
-                    "description": "The same annotation GTF used for mapping and counting",
-                    "name": "Gene annotation"
-                }
-            ],
-            "label": "Gene annotation",
-            "name": "Input dataset",
-            "outputs": [],
-            "position": {
-                "left": 153.82812224613164,
-                "top": 809.5486767979796
-            },
-            "tool_id": null,
-            "tool_state": "{\"optional\": false, \"tag\": null}",
-            "tool_version": null,
-            "type": "data_input",
-            "uuid": "5e42ffb0-36bd-4ec6-b667-f1eb9bfa73ec",
-            "when": null,
-            "workflow_outputs": []
-        },
-        "7": {
             "annotation": "Adjusted p-value threshold to call genes as differentially expressed, used for filtering and in the DESeq2 diagnostic plots. If not set, default 0.05 is used.",
             "content_id": null,
             "errors": null,
-            "id": 7,
+            "id": 6,
             "input_connections": {},
             "inputs": [
                 {
@@ -252,8 +225,8 @@
             "name": "Input parameter",
             "outputs": [],
             "position": {
-                "left": 184.15025210412472,
-                "top": 959.8477989364526
+                "left": 153.82812224613164,
+                "top": 809.5486767979796
             },
             "tool_id": null,
             "tool_state": "{\"default\": 0.05, \"validators\": [{\"min\": 0.0, \"max\": 1.0, \"negate\": false, \"type\": \"in_range\"}], \"parameter_type\": \"float\", \"optional\": false}",
@@ -263,11 +236,11 @@
             "when": null,
             "workflow_outputs": []
         },
-        "8": {
+        "7": {
             "annotation": "log2 fold change threshold to filter for highly regulated genes. If not set, default 1.0 is used.",
             "content_id": null,
             "errors": null,
-            "id": 8,
+            "id": 7,
             "input_connections": {},
             "inputs": [
                 {
@@ -279,14 +252,41 @@
             "name": "Input parameter",
             "outputs": [],
             "position": {
-                "left": 211.7099474957992,
-                "top": 1104.6157775674092
+                "left": 184.15025210412472,
+                "top": 959.8477989364526
             },
             "tool_id": null,
             "tool_state": "{\"default\": 1.0, \"validators\": [], \"parameter_type\": \"float\", \"optional\": false}",
             "tool_version": null,
             "type": "parameter_input",
             "uuid": "a356462e-ff23-48e7-9710-39353ef6ee52",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "8": {
+            "annotation": "Usually, count files generated from featureCounts tool have a header line whereas count files from RNA-STAR do not have.",
+            "content_id": null,
+            "errors": null,
+            "id": 8,
+            "input_connections": {},
+            "inputs": [
+                {
+                    "description": "Usually, count files generated from featureCounts tool have a header line whereas count files from RNA-STAR do not have.",
+                    "name": "Count tables have header"
+                }
+            ],
+            "label": "Count tables have header",
+            "name": "Input parameter",
+            "outputs": [],
+            "position": {
+                "left": 211.7099474957992,
+                "top": 1104.6157775674092
+            },
+            "tool_id": null,
+            "tool_state": "{\"validators\": [], \"parameter_type\": \"boolean\", \"optional\": false}",
+            "tool_version": null,
+            "type": "parameter_input",
+            "uuid": "9bc4f2ac-eb76-4272-adc8-f288d06656fd",
             "when": null,
             "workflow_outputs": []
         },
@@ -350,11 +350,11 @@
             "id": 10,
             "input_connections": {
                 "header": {
-                    "id": 4,
+                    "id": 8,
                     "output_name": "output"
                 },
                 "output_options|alpha_ma": {
-                    "id": 7,
+                    "id": 6,
                     "output_name": "output"
                 },
                 "select_data|countsFile": {
@@ -362,11 +362,11 @@
                     "output_name": "output"
                 },
                 "select_data|design_formula_mode|design_formula": {
-                    "id": 2,
+                    "id": 3,
                     "output_name": "output"
                 },
                 "select_data|design_formula_mode|reference_level": {
-                    "id": 3,
+                    "id": 4,
                     "output_name": "output"
                 },
                 "select_data|sample_sheet": {
@@ -413,6 +413,20 @@
                     "action_arguments": {},
                     "action_type": "HideDatasetAction",
                     "output_name": "deseq_out"
+                },
+                "RenameDatasetActioncounts_out": {
+                    "action_arguments": {
+                        "newname": "DESeq2 Normalized Counts"
+                    },
+                    "action_type": "RenameDatasetAction",
+                    "output_name": "counts_out"
+                },
+                "RenameDatasetActionplots": {
+                    "action_arguments": {
+                        "newname": "DESeq2 Plots"
+                    },
+                    "action_type": "RenameDatasetAction",
+                    "output_name": "plots"
                 }
             },
             "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2/2.11.40.8+galaxy6",
@@ -448,7 +462,7 @@
             "id": 11,
             "input_connections": {
                 "components_1|param_type|component_value": {
-                    "id": 7,
+                    "id": 6,
                     "output_name": "output"
                 }
             },
@@ -494,7 +508,7 @@
             "id": 12,
             "input_connections": {
                 "components_1|param_type|component_value": {
-                    "id": 8,
+                    "id": 7,
                     "output_name": "output"
                 }
             },
@@ -540,7 +554,7 @@
             "id": 13,
             "input_connections": {
                 "annotation": {
-                    "id": 6,
+                    "id": 2,
                     "output_name": "output"
                 },
                 "input_table": {
@@ -667,7 +681,7 @@
                 },
                 "RenameDatasetActionout_file1": {
                     "action_arguments": {
-                        "newname": "Annotated DESeq2 results"
+                        "newname": "Annotated DESeq2 results table"
                     },
                     "action_type": "RenameDatasetAction",
                     "output_name": "out_file1"
@@ -796,11 +810,11 @@
                     "output_name": "out_file1"
                 },
                 "lfc_thresh": {
-                    "id": 8,
+                    "id": 7,
                     "output_name": "output"
                 },
                 "signif_thresh": {
-                    "id": 7,
+                    "id": 6,
                     "output_name": "output"
                 }
             },
@@ -817,7 +831,15 @@
                 "left": 2610.2086912391,
                 "top": 957.2308087191843
             },
-            "post_job_actions": {},
+            "post_job_actions": {
+                "RenameDatasetActionplot": {
+                    "action_arguments": {
+                        "newname": "Volcano Plot of DE genes"
+                    },
+                    "action_type": "RenameDatasetAction",
+                    "output_name": "plot"
+                }
+            },
             "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/volcanoplot/volcanoplot/4.0.5+galaxy0",
             "tool_shed_repository": {
                 "changeset_revision": "ac35afe595d4",
@@ -916,7 +938,7 @@
             "post_job_actions": {
                 "RenameDatasetActionout_file1": {
                     "action_arguments": {
-                        "newname": "Genes filtered with adj p-value and log2(FC) thresholds"
+                        "newname": "Significantly differentially expressed genes"
                     },
                     "action_type": "RenameDatasetAction",
                     "output_name": "out_file1"
@@ -1059,7 +1081,7 @@
             "post_job_actions": {
                 "RenameDatasetActionoutput1": {
                     "action_arguments": {
-                        "newname": "Normalized counts Heatmap"
+                        "newname": "Heatmap of log transformed normalized counts"
                     },
                     "action_type": "RenameDatasetAction",
                     "output_name": "output1"
@@ -1113,7 +1135,7 @@
             "post_job_actions": {
                 "RenameDatasetActionoutput1": {
                     "action_arguments": {
-                        "newname": "Z-scores Heatmap"
+                        "newname": "Heatmap of Z-scores"
                     },
                     "action_type": "RenameDatasetAction",
                     "output_name": "output1"
