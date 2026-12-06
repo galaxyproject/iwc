@@ -1,0 +1,1151 @@
+{
+    "a_galaxy_workflow": "true",
+    "annotation": "This workflow performs differential expression analysis with DESeq2 on a collection of per-sample count tables, using a sample sheet and a custom design formula to support multi-factor designs (e.g. batch effects). It reports the contrast between one level of the primary factor and the reference level. It annotates the DESeq2 results with gene information from a GTF, filters significantly differentially expressed genes by adjusted p-value and log2 fold change thresholds, and generates a volcano plot, DESeq2 diagnostic plots and heatmaps of normalized counts and Z-scores.",
+    "comments": [],
+    "creator": [
+        {
+            "class": "Person",
+            "identifier": "https://orcid.org/0000-0002-9676-7032",
+            "name": "Marius van den Beek"
+        }
+    ],
+    "format-version": "0.1",
+    "is_based_on": [
+        {
+            "class": "ComputationalWorkflow",
+            "creator": [
+                {
+                    "class": "Person",
+                    "identifier": "https://orcid.org/0000-0002-5192-126X",
+                    "name": "Pavankumar Videm"
+                }
+            ],
+            "identifier": "https://doi.org/10.5281/zenodo.22643524",
+            "license": "MIT",
+            "name": "RNA-Seq Differential Expression Analysis with Visualization",
+            "url": "https://github.com/iwc-workflows/rnaseq-de",
+            "version": "0.12"
+        }
+    ],
+    "license": "MIT",
+    "name": "RNA-Seq Differential Expression Analysis from a Sample Sheet with Visualization",
+    "report": {
+        "markdown": "\n# Workflow Execution Report\n\n## Workflow Inputs\n```galaxy\ninvocation_inputs()\n```\n\n## Workflow Outputs\n```galaxy\ninvocation_outputs()\n```\n\n## Workflow\n```galaxy\nworkflow_display()\n```\n"
+    },
+    "steps": {
+        "0": {
+            "annotation": "One count table per sample (gene identifiers in the first column, counts in the second). Element identifiers must match the sample identifiers in the first column of the sample sheet.",
+            "content_id": null,
+            "errors": null,
+            "id": 0,
+            "input_connections": {},
+            "inputs": [
+                {
+                    "description": "One count table per sample (gene identifiers in the first column, counts in the second). Element identifiers must match the sample identifiers in the first column of the sample sheet.",
+                    "name": "Count tables"
+                }
+            ],
+            "label": "Count tables",
+            "name": "Input dataset collection",
+            "outputs": [],
+            "position": {
+                "left": 0,
+                "top": 231.6810606846659
+            },
+            "tool_id": null,
+            "tool_state": "{\"optional\": false, \"format\": [\"tabular\"], \"tag\": null, \"collection_type\": \"list\", \"fields\": null, \"column_definitions\": null}",
+            "tool_version": null,
+            "type": "data_collection_input",
+            "uuid": "1e1311ba-29dc-4305-bde2-caceb1185dcf",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "1": {
+            "annotation": "Tabular file with a header line. The first column holds the sample identifiers (matching the count table element identifiers), the other columns hold experimental factors (e.g. Condition, Batch_1) referenced by the design formula.",
+            "content_id": null,
+            "errors": null,
+            "id": 1,
+            "input_connections": {},
+            "inputs": [
+                {
+                    "description": "Tabular file with a header line. The first column holds the sample identifiers (matching the count table element identifiers), the other columns hold experimental factors (e.g. Condition, Batch_1) referenced by the design formula.",
+                    "name": "Sample sheet"
+                }
+            ],
+            "label": "Sample sheet",
+            "name": "Input dataset",
+            "outputs": [],
+            "position": {
+                "left": 47.54331804667683,
+                "top": 344.2691910956221
+            },
+            "tool_id": null,
+            "tool_state": "{\"optional\": false, \"format\": [\"tabular\"], \"tag\": null}",
+            "tool_version": null,
+            "type": "data_input",
+            "uuid": "35bf3976-3de3-4bd4-b5fb-81d30aa4ac53",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "2": {
+            "annotation": "DESeq2 design formula in R formula syntax, e.g. '~ Condition' or '~ Batch_1 + Condition'. Variable names must match sample sheet column names. The last variable is the primary factor tested.",
+            "content_id": null,
+            "errors": null,
+            "id": 2,
+            "input_connections": {},
+            "inputs": [
+                {
+                    "description": "DESeq2 design formula in R formula syntax, e.g. '~ Condition' or '~ Batch_1 + Condition'. Variable names must match sample sheet column names. The last variable is the primary factor tested.",
+                    "name": "DESeq2 design formula"
+                }
+            ],
+            "label": "DESeq2 design formula",
+            "name": "Input parameter",
+            "outputs": [],
+            "position": {
+                "left": 107.54331804667683,
+                "top": 456.2691910956221
+            },
+            "tool_id": null,
+            "tool_state": "{\"default\": \"~ Condition\", \"multiple\": false, \"validators\": [{\"message\": \"Design formula must start with ~ and combine sample sheet column names with +, * or :\", \"expression\": \"^~\\\\s*[a-zA-Z][a-zA-Z0-9_.]*(\\\\s*[+*:]\\\\s*[a-zA-Z][a-zA-Z0-9_.]*)*$\", \"negate\": false, \"type\": \"regex\"}], \"parameter_type\": \"text\", \"optional\": false}",
+            "tool_version": null,
+            "type": "parameter_input",
+            "uuid": "dfbd49cf-3d9d-42d3-810d-554781c5e502",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "3": {
+            "annotation": "Reference level of the primary factor (e.g. the control condition). If left empty, the first level encountered is used as reference.",
+            "content_id": null,
+            "errors": null,
+            "id": 3,
+            "input_connections": {},
+            "inputs": [
+                {
+                    "description": "Reference level of the primary factor (e.g. the control condition). If left empty, the first level encountered is used as reference.",
+                    "name": "Reference level"
+                }
+            ],
+            "label": "Reference level",
+            "name": "Input parameter",
+            "outputs": [],
+            "position": {
+                "left": 167.54331804667683,
+                "top": 568.2691910956221
+            },
+            "tool_id": null,
+            "tool_state": "{\"multiple\": false, \"validators\": [], \"parameter_type\": \"text\", \"optional\": true}",
+            "tool_version": null,
+            "type": "parameter_input",
+            "uuid": "2d37a546-041a-49c5-93d4-438fa2043f2a",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "4": {
+            "annotation": "Usually, count files generated from featureCounts tool have a header line whereas count files from RNA-STAR do not have.",
+            "content_id": null,
+            "errors": null,
+            "id": 4,
+            "input_connections": {},
+            "inputs": [
+                {
+                    "description": "Usually, count files generated from featureCounts tool have a header line whereas count files from RNA-STAR do not have.",
+                    "name": "Count tables have header"
+                }
+            ],
+            "label": "Count tables have header",
+            "name": "Input parameter",
+            "outputs": [],
+            "position": {
+                "left": 110.4753923836675,
+                "top": 680.1854140036991
+            },
+            "tool_id": null,
+            "tool_state": "{\"validators\": [], \"parameter_type\": \"boolean\", \"optional\": false}",
+            "tool_version": null,
+            "type": "parameter_input",
+            "uuid": "9bc4f2ac-eb76-4272-adc8-f288d06656fd",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "5": {
+            "annotation": "",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_text_file_with_recurring_lines/9.11+galaxy0",
+            "errors": null,
+            "id": 5,
+            "input_connections": {},
+            "inputs": [],
+            "label": null,
+            "name": "Create text file",
+            "outputs": [
+                {
+                    "name": "outfile",
+                    "type": "txt"
+                }
+            ],
+            "position": {
+                "left": 812.5163140349712,
+                "top": 0
+            },
+            "post_job_actions": {
+                "HideDatasetActionoutfile": {
+                    "action_arguments": {},
+                    "action_type": "HideDatasetAction",
+                    "output_name": "outfile"
+                }
+            },
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_text_file_with_recurring_lines/9.11+galaxy0",
+            "tool_shed_repository": {
+                "changeset_revision": "30b60202d990",
+                "name": "text_processing",
+                "owner": "bgruening",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"token_set\": [{\"__index__\": 0, \"line\": \"GeneID\\tBase mean\\tlog2(FC)\\tStdErr\\tWald-Stats\\tP-value\\tP-adj\\tChromosome\\tStart\\tEnd\\tStrand\\tFeature\\tGene name\", \"repeat_select\": {\"repeat_select_opts\": \"user\", \"__current_case__\": 0, \"times\": \"1\"}}], \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "9.11+galaxy0",
+            "type": "tool",
+            "uuid": "01b6df44-5dc2-4ac6-a163-c0857f6c29d0",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "6": {
+            "annotation": "The same annotation GTF used for mapping and counting",
+            "content_id": null,
+            "errors": null,
+            "id": 6,
+            "input_connections": {},
+            "inputs": [
+                {
+                    "description": "The same annotation GTF used for mapping and counting",
+                    "name": "Gene annotation"
+                }
+            ],
+            "label": "Gene annotation",
+            "name": "Input dataset",
+            "outputs": [],
+            "position": {
+                "left": 153.82812224613164,
+                "top": 809.5486767979796
+            },
+            "tool_id": null,
+            "tool_state": "{\"optional\": false, \"tag\": null}",
+            "tool_version": null,
+            "type": "data_input",
+            "uuid": "5e42ffb0-36bd-4ec6-b667-f1eb9bfa73ec",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "7": {
+            "annotation": "Adjusted p-value threshold to call genes as differentially expressed, used for filtering and in the DESeq2 diagnostic plots. If not set, default 0.05 is used.",
+            "content_id": null,
+            "errors": null,
+            "id": 7,
+            "input_connections": {},
+            "inputs": [
+                {
+                    "description": "Adjusted p-value threshold to call genes as differentially expressed, used for filtering and in the DESeq2 diagnostic plots. If not set, default 0.05 is used.",
+                    "name": "Adjusted p-value threshold"
+                }
+            ],
+            "label": "Adjusted p-value threshold",
+            "name": "Input parameter",
+            "outputs": [],
+            "position": {
+                "left": 184.15025210412472,
+                "top": 959.8477989364526
+            },
+            "tool_id": null,
+            "tool_state": "{\"default\": 0.05, \"validators\": [{\"min\": 0.0, \"max\": 1.0, \"negate\": false, \"type\": \"in_range\"}], \"parameter_type\": \"float\", \"optional\": false}",
+            "tool_version": null,
+            "type": "parameter_input",
+            "uuid": "e5b6cd36-17c6-4aad-954c-6b274ef07282",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "8": {
+            "annotation": "log2 fold change threshold to filter for highly regulated genes. If not set, default 1.0 is used.",
+            "content_id": null,
+            "errors": null,
+            "id": 8,
+            "input_connections": {},
+            "inputs": [
+                {
+                    "description": "log2 fold change threshold to filter for highly regulated genes. If not set, default 1.0 is used.",
+                    "name": "log2 fold change threshold"
+                }
+            ],
+            "label": "log2 fold change threshold",
+            "name": "Input parameter",
+            "outputs": [],
+            "position": {
+                "left": 211.7099474957992,
+                "top": 1104.6157775674092
+            },
+            "tool_id": null,
+            "tool_state": "{\"default\": 1.0, \"validators\": [], \"parameter_type\": \"float\", \"optional\": false}",
+            "tool_version": null,
+            "type": "parameter_input",
+            "uuid": "a356462e-ff23-48e7-9710-39353ef6ee52",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "9": {
+            "annotation": "",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_sed_tool/9.11+galaxy0",
+            "errors": null,
+            "id": 9,
+            "input_connections": {
+                "infile": {
+                    "id": 5,
+                    "output_name": "outfile"
+                }
+            },
+            "inputs": [],
+            "label": null,
+            "name": "Text transformation",
+            "outputs": [
+                {
+                    "name": "output",
+                    "type": "input"
+                }
+            ],
+            "position": {
+                "left": 1065.0285936858018,
+                "top": 27.545761768432413
+            },
+            "post_job_actions": {
+                "ChangeDatatypeActionoutput": {
+                    "action_arguments": {
+                        "newtype": "tabular"
+                    },
+                    "action_type": "ChangeDatatypeAction",
+                    "output_name": "output"
+                },
+                "HideDatasetActionoutput": {
+                    "action_arguments": {},
+                    "action_type": "HideDatasetAction",
+                    "output_name": "output"
+                }
+            },
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_sed_tool/9.11+galaxy0",
+            "tool_shed_repository": {
+                "changeset_revision": "30b60202d990",
+                "name": "text_processing",
+                "owner": "bgruening",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"adv_opts\": {\"adv_opts_selector\": \"basic\", \"__current_case__\": 0}, \"code\": \"s/__tc__/\\\\t/g\", \"infile\": {\"__class__\": \"ConnectedValue\"}, \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "9.11+galaxy0",
+            "type": "tool",
+            "uuid": "4091db59-176b-430c-ae23-89911ae075fd",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "10": {
+            "annotation": "",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2/2.11.40.8+galaxy6",
+            "errors": null,
+            "id": 10,
+            "input_connections": {
+                "header": {
+                    "id": 4,
+                    "output_name": "output"
+                },
+                "output_options|alpha_ma": {
+                    "id": 7,
+                    "output_name": "output"
+                },
+                "select_data|countsFile": {
+                    "id": 0,
+                    "output_name": "output"
+                },
+                "select_data|design_formula_mode|design_formula": {
+                    "id": 2,
+                    "output_name": "output"
+                },
+                "select_data|design_formula_mode|reference_level": {
+                    "id": 3,
+                    "output_name": "output"
+                },
+                "select_data|sample_sheet": {
+                    "id": 1,
+                    "output_name": "output"
+                }
+            },
+            "inputs": [
+                {
+                    "description": "runtime parameter for tool DESeq2",
+                    "name": "output_options"
+                },
+                {
+                    "description": "runtime parameter for tool DESeq2",
+                    "name": "select_data"
+                },
+                {
+                    "description": "runtime parameter for tool DESeq2",
+                    "name": "select_data"
+                }
+            ],
+            "label": "Differential Analysis",
+            "name": "DESeq2",
+            "outputs": [
+                {
+                    "name": "deseq_out",
+                    "type": "tabular"
+                },
+                {
+                    "name": "plots",
+                    "type": "pdf"
+                },
+                {
+                    "name": "counts_out",
+                    "type": "tabular"
+                }
+            ],
+            "position": {
+                "left": 741.3738148942634,
+                "top": 199.67185694924424
+            },
+            "post_job_actions": {
+                "HideDatasetActiondeseq_out": {
+                    "action_arguments": {},
+                    "action_type": "HideDatasetAction",
+                    "output_name": "deseq_out"
+                }
+            },
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2/2.11.40.8+galaxy6",
+            "tool_shed_repository": {
+                "changeset_revision": "eaeb33f475e9",
+                "name": "deseq2",
+                "owner": "iuc",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"advanced_options\": {\"esf_cond\": {\"esf\": \"\", \"__current_case__\": 0}, \"fit_type\": \"1\", \"outlier_replace_off\": false, \"outlier_filter_off\": false, \"auto_mean_filter_off\": false, \"prefilter_conditional\": {\"prefilter\": \"\", \"__current_case__\": 1}, \"use_beta_priors\": false, \"lfc_shrinkage_type\": \"none\"}, \"batch_factors\": null, \"header\": {\"__class__\": \"ConnectedValue\"}, \"output_options\": {\"output_selector\": [\"pdf\", \"normCounts\"], \"alpha_ma\": {\"__class__\": \"ConnectedValue\"}}, \"select_data\": {\"how\": \"sample_sheet_contrasts\", \"__current_case__\": 2, \"countsFile\": {\"__class__\": \"ConnectedValue\"}, \"sample_sheet\": {\"__class__\": \"ConnectedValue\"}, \"design_formula_mode\": {\"mode\": \"custom\", \"__current_case__\": 1, \"design_formula\": {\"__class__\": \"ConnectedValue\"}, \"reference_level\": {\"__class__\": \"ConnectedValue\"}, \"target_level\": null}}, \"tximport\": {\"tximport_selector\": \"count\", \"__current_case__\": 1}, \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "2.11.40.8+galaxy6",
+            "type": "tool",
+            "uuid": "3fea4387-3291-4aea-aa56-d856c05e76cb",
+            "when": null,
+            "workflow_outputs": [
+                {
+                    "label": "DESeq2 Plots",
+                    "output_name": "plots",
+                    "uuid": "e97a44bf-4750-4e9d-bc36-9404c04020ca"
+                },
+                {
+                    "label": "DESeq2 Normalized Counts",
+                    "output_name": "counts_out",
+                    "uuid": "28a6b450-f982-49d0-a131-4e3ab205095c"
+                }
+            ]
+        },
+        "11": {
+            "annotation": "",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/compose_text_param/compose_text_param/0.1.1",
+            "errors": null,
+            "id": 11,
+            "input_connections": {
+                "components_1|param_type|component_value": {
+                    "id": 7,
+                    "output_name": "output"
+                }
+            },
+            "inputs": [],
+            "label": null,
+            "name": "Compose text parameter value",
+            "outputs": [
+                {
+                    "name": "out1",
+                    "type": "expression.json"
+                }
+            ],
+            "position": {
+                "left": 1030.3831032381008,
+                "top": 646.2395043126207
+            },
+            "post_job_actions": {
+                "HideDatasetActionout1": {
+                    "action_arguments": {},
+                    "action_type": "HideDatasetAction",
+                    "output_name": "out1"
+                }
+            },
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/compose_text_param/compose_text_param/0.1.1",
+            "tool_shed_repository": {
+                "changeset_revision": "e188c9826e0f",
+                "name": "compose_text_param",
+                "owner": "iuc",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"components\": [{\"__index__\": 0, \"param_type\": {\"select_param_type\": \"text\", \"__current_case__\": 0, \"component_value\": \"c7<\"}}, {\"__index__\": 1, \"param_type\": {\"select_param_type\": \"float\", \"__current_case__\": 2, \"component_value\": {\"__class__\": \"ConnectedValue\"}}}], \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "0.1.1",
+            "type": "tool",
+            "uuid": "5e98de71-acfd-477a-8805-25d2763c6133",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "12": {
+            "annotation": "",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/compose_text_param/compose_text_param/0.1.1",
+            "errors": null,
+            "id": 12,
+            "input_connections": {
+                "components_1|param_type|component_value": {
+                    "id": 8,
+                    "output_name": "output"
+                }
+            },
+            "inputs": [],
+            "label": null,
+            "name": "Compose text parameter value",
+            "outputs": [
+                {
+                    "name": "out1",
+                    "type": "expression.json"
+                }
+            ],
+            "position": {
+                "left": 1037.5832128440811,
+                "top": 834.4804304279605
+            },
+            "post_job_actions": {
+                "HideDatasetActionout1": {
+                    "action_arguments": {},
+                    "action_type": "HideDatasetAction",
+                    "output_name": "out1"
+                }
+            },
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/compose_text_param/compose_text_param/0.1.1",
+            "tool_shed_repository": {
+                "changeset_revision": "e188c9826e0f",
+                "name": "compose_text_param",
+                "owner": "iuc",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"components\": [{\"__index__\": 0, \"param_type\": {\"select_param_type\": \"text\", \"__current_case__\": 0, \"component_value\": \"abs(c3)>\"}}, {\"__index__\": 1, \"param_type\": {\"select_param_type\": \"float\", \"__current_case__\": 2, \"component_value\": {\"__class__\": \"ConnectedValue\"}}}], \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "0.1.1",
+            "type": "tool",
+            "uuid": "b1267c55-6593-449c-801d-de85c49adcbf",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "13": {
+            "annotation": "",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/deg_annotate/deg_annotate/1.1.0+galaxy1",
+            "errors": null,
+            "id": 13,
+            "input_connections": {
+                "annotation": {
+                    "id": 6,
+                    "output_name": "output"
+                },
+                "input_table": {
+                    "id": 10,
+                    "output_name": "deseq_out"
+                }
+            },
+            "inputs": [],
+            "label": null,
+            "name": "Annotate DESeq2/DEXSeq output tables",
+            "outputs": [
+                {
+                    "name": "output",
+                    "type": "tabular"
+                }
+            ],
+            "position": {
+                "left": 1053.2118356859382,
+                "top": 253.53181990473982
+            },
+            "post_job_actions": {
+                "HideDatasetActionoutput": {
+                    "action_arguments": {},
+                    "action_type": "HideDatasetAction",
+                    "output_name": "output"
+                }
+            },
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/deg_annotate/deg_annotate/1.1.0+galaxy1",
+            "tool_shed_repository": {
+                "changeset_revision": "e81fbbea6e8f",
+                "name": "deg_annotate",
+                "owner": "iuc",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"__input_ext\": \"tabular\", \"advanced_parameters\": {\"gff_feature_type\": \"exon\", \"gff_feature_attribute\": \"gene_id\", \"gff_transcript_attribute\": \"transcript_id\", \"gff_attributes\": \"gene_biotype, gene_name\"}, \"annotation\": {\"__class__\": \"ConnectedValue\"}, \"chromInfo\": \"/opt/galaxy/tool-data/shared/ucsc/chrom/dm6.len\", \"input_table\": {\"__class__\": \"ConnectedValue\"}, \"mode\": \"degseq\", \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "1.1.0+galaxy1",
+            "type": "tool",
+            "uuid": "592be5d0-2247-49b9-82eb-f1554b5ea3f5",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "14": {
+            "annotation": "",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.11+galaxy0",
+            "errors": null,
+            "id": 14,
+            "input_connections": {
+                "infile": {
+                    "id": 10,
+                    "output_name": "counts_out"
+                }
+            },
+            "inputs": [],
+            "label": null,
+            "name": "Text reformatting",
+            "outputs": [
+                {
+                    "name": "outfile",
+                    "type": "input"
+                }
+            ],
+            "position": {
+                "left": 1444.0049932961922,
+                "top": 643.7692280168025
+            },
+            "post_job_actions": {
+                "HideDatasetActionoutfile": {
+                    "action_arguments": {},
+                    "action_type": "HideDatasetAction",
+                    "output_name": "outfile"
+                }
+            },
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.11+galaxy0",
+            "tool_shed_repository": {
+                "changeset_revision": "30b60202d990",
+                "name": "text_processing",
+                "owner": "bgruening",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"code\": \"END{print NF}\", \"infile\": {\"__class__\": \"ConnectedValue\"}, \"variables\": [], \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "9.11+galaxy0",
+            "type": "tool",
+            "uuid": "71b99255-77fa-46e5-8486-ab5555b99fa6",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "15": {
+            "annotation": "",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_cat/9.11+galaxy0",
+            "errors": null,
+            "id": 15,
+            "input_connections": {
+                "inputs": {
+                    "id": 9,
+                    "output_name": "output"
+                },
+                "queries_0|inputs2": {
+                    "id": 13,
+                    "output_name": "output"
+                }
+            },
+            "inputs": [],
+            "label": "Annotate DESeq2 table",
+            "name": "Concatenate datasets",
+            "outputs": [
+                {
+                    "name": "out_file1",
+                    "type": "input"
+                }
+            ],
+            "position": {
+                "left": 1353.5294001633204,
+                "top": 147.05412728617347
+            },
+            "post_job_actions": {
+                "ChangeDatatypeActionout_file1": {
+                    "action_arguments": {
+                        "newtype": "tabular"
+                    },
+                    "action_type": "ChangeDatatypeAction",
+                    "output_name": "out_file1"
+                },
+                "RenameDatasetActionout_file1": {
+                    "action_arguments": {
+                        "newname": "Annotated DESeq2 results"
+                    },
+                    "action_type": "RenameDatasetAction",
+                    "output_name": "out_file1"
+                }
+            },
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_cat/9.11+galaxy0",
+            "tool_shed_repository": {
+                "changeset_revision": "30b60202d990",
+                "name": "text_processing",
+                "owner": "bgruening",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"inputs\": {\"__class__\": \"ConnectedValue\"}, \"queries\": [{\"__index__\": 0, \"inputs2\": {\"__class__\": \"ConnectedValue\"}}], \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "9.11+galaxy0",
+            "type": "tool",
+            "uuid": "747a45ff-4cab-4839-ba68-4f5627e31911",
+            "when": null,
+            "workflow_outputs": [
+                {
+                    "label": "Annotated DESeq2 results table",
+                    "output_name": "out_file1",
+                    "uuid": "31a8bfe5-06fa-4a42-92cb-7a6e9532515a"
+                }
+            ]
+        },
+        "16": {
+            "annotation": "",
+            "content_id": "param_value_from_file",
+            "errors": null,
+            "id": 16,
+            "input_connections": {
+                "input1": {
+                    "id": 14,
+                    "output_name": "outfile"
+                }
+            },
+            "inputs": [],
+            "label": null,
+            "name": "Parse parameter value",
+            "outputs": [
+                {
+                    "name": "text_param",
+                    "type": "expression.json"
+                }
+            ],
+            "position": {
+                "left": 1795.8106940526452,
+                "top": 744.1580154160025
+            },
+            "post_job_actions": {
+                "HideDatasetActiontext_param": {
+                    "action_arguments": {},
+                    "action_type": "HideDatasetAction",
+                    "output_name": "text_param"
+                }
+            },
+            "tool_id": "param_value_from_file",
+            "tool_state": "{\"input1\": {\"__class__\": \"ConnectedValue\"}, \"param_type\": \"text\", \"remove_newlines\": true, \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "0.1.0",
+            "type": "tool",
+            "uuid": "1db2a27a-3624-4c13-96dd-5870b75947ee",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "17": {
+            "annotation": "",
+            "content_id": "Filter1",
+            "errors": null,
+            "id": 17,
+            "input_connections": {
+                "cond": {
+                    "id": 11,
+                    "output_name": "out1"
+                },
+                "input": {
+                    "id": 15,
+                    "output_name": "out_file1"
+                }
+            },
+            "inputs": [],
+            "label": "Filter with p-adj threshold",
+            "name": "Filter",
+            "outputs": [
+                {
+                    "name": "out_file1",
+                    "type": "input"
+                }
+            ],
+            "position": {
+                "left": 1605.546743310479,
+                "top": 371.3592826475832
+            },
+            "post_job_actions": {
+                "HideDatasetActionout_file1": {
+                    "action_arguments": {},
+                    "action_type": "HideDatasetAction",
+                    "output_name": "out_file1"
+                },
+                "RenameDatasetActionout_file1": {
+                    "action_arguments": {
+                        "newname": "Genes filtered with adj p-value threshold"
+                    },
+                    "action_type": "RenameDatasetAction",
+                    "output_name": "out_file1"
+                }
+            },
+            "tool_id": "Filter1",
+            "tool_state": "{\"cond\": {\"__class__\": \"ConnectedValue\"}, \"header_lines\": \"1\", \"input\": {\"__class__\": \"ConnectedValue\"}, \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "1.1.1",
+            "type": "tool",
+            "uuid": "ad1d7ce7-79e8-48ab-a862-05724f5384fc",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "18": {
+            "annotation": "",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/volcanoplot/volcanoplot/4.0.5+galaxy0",
+            "errors": null,
+            "id": 18,
+            "input_connections": {
+                "input": {
+                    "id": 15,
+                    "output_name": "out_file1"
+                },
+                "lfc_thresh": {
+                    "id": 8,
+                    "output_name": "output"
+                },
+                "signif_thresh": {
+                    "id": 7,
+                    "output_name": "output"
+                }
+            },
+            "inputs": [],
+            "label": "Generate volcano plot of DE genes",
+            "name": "Volcano Plot",
+            "outputs": [
+                {
+                    "name": "plot",
+                    "type": "pdf"
+                }
+            ],
+            "position": {
+                "left": 2610.2086912391,
+                "top": 957.2308087191843
+            },
+            "post_job_actions": {},
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/volcanoplot/volcanoplot/4.0.5+galaxy0",
+            "tool_shed_repository": {
+                "changeset_revision": "ac35afe595d4",
+                "name": "volcanoplot",
+                "owner": "iuc",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"input\": {\"__class__\": \"ConnectedValue\"}, \"labels\": {\"label_select\": \"signif\", \"__current_case__\": 0, \"top_num\": \"10\"}, \"lfc_thresh\": {\"__class__\": \"ConnectedValue\"}, \"out_options\": {\"rscript_out\": false}, \"plot_options\": {\"boxes\": false, \"title\": null, \"xlab\": null, \"ylab\": null, \"xmin\": null, \"xmax\": null, \"ymax\": null, \"legend\": null, \"legend_labs\": \"Down,Not Sig,Up\"}, \"shape_or_facet\": null, \"signif_thresh\": {\"__class__\": \"ConnectedValue\"}, \"with_header\": {\"header\": \"auto\", \"__current_case__\": 0, \"fdr_col\": \"7\", \"pval_col\": \"6\", \"lfc_col\": \"3\", \"label_col\": \"13\", \"shape_col\": null}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "4.0.5+galaxy0",
+            "type": "tool",
+            "uuid": "439aacee-d13e-4422-9cb8-58982930e266",
+            "when": null,
+            "workflow_outputs": [
+                {
+                    "label": "Volcano Plot of DE genes",
+                    "output_name": "plot",
+                    "uuid": "d2e16b3f-6071-4c58-8f38-eafb8f8339ac"
+                }
+            ]
+        },
+        "19": {
+            "annotation": "",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/compose_text_param/compose_text_param/0.1.1",
+            "errors": null,
+            "id": 19,
+            "input_connections": {
+                "components_1|param_type|component_value": {
+                    "id": 16,
+                    "output_name": "text_param"
+                }
+            },
+            "inputs": [],
+            "label": null,
+            "name": "Compose text parameter value",
+            "outputs": [
+                {
+                    "name": "out1",
+                    "type": "expression.json"
+                }
+            ],
+            "position": {
+                "left": 2144.7794821932416,
+                "top": 725.294415795629
+            },
+            "post_job_actions": {
+                "HideDatasetActionout1": {
+                    "action_arguments": {},
+                    "action_type": "HideDatasetAction",
+                    "output_name": "out1"
+                }
+            },
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/compose_text_param/compose_text_param/0.1.1",
+            "tool_shed_repository": {
+                "changeset_revision": "e188c9826e0f",
+                "name": "compose_text_param",
+                "owner": "iuc",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"components\": [{\"__index__\": 0, \"param_type\": {\"select_param_type\": \"text\", \"__current_case__\": 0, \"component_value\": \"c1-c\"}}, {\"__index__\": 1, \"param_type\": {\"select_param_type\": \"text\", \"__current_case__\": 0, \"component_value\": {\"__class__\": \"ConnectedValue\"}}}], \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "0.1.1",
+            "type": "tool",
+            "uuid": "636ce94e-877f-44d2-89b4-87648f63272e",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "20": {
+            "annotation": "",
+            "content_id": "Filter1",
+            "errors": null,
+            "id": 20,
+            "input_connections": {
+                "cond": {
+                    "id": 12,
+                    "output_name": "out1"
+                },
+                "input": {
+                    "id": 17,
+                    "output_name": "out_file1"
+                }
+            },
+            "inputs": [],
+            "label": "Filter with log2 FC threshold",
+            "name": "Filter",
+            "outputs": [
+                {
+                    "name": "out_file1",
+                    "type": "input"
+                }
+            ],
+            "position": {
+                "left": 1910.07823962931,
+                "top": 474.9743920452724
+            },
+            "post_job_actions": {
+                "RenameDatasetActionout_file1": {
+                    "action_arguments": {
+                        "newname": "Genes filtered with adj p-value and log2(FC) thresholds"
+                    },
+                    "action_type": "RenameDatasetAction",
+                    "output_name": "out_file1"
+                }
+            },
+            "tool_id": "Filter1",
+            "tool_state": "{\"cond\": {\"__class__\": \"ConnectedValue\"}, \"header_lines\": \"1\", \"input\": {\"__class__\": \"ConnectedValue\"}, \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "1.1.1",
+            "type": "tool",
+            "uuid": "2fe480a8-8ea4-4215-9dc0-a8ff466d18e4",
+            "when": null,
+            "workflow_outputs": [
+                {
+                    "label": "Significantly differentially expressed genes",
+                    "output_name": "out_file1",
+                    "uuid": "1a987337-9cdb-4edd-b447-e20b56074338"
+                }
+            ]
+        },
+        "21": {
+            "annotation": "",
+            "content_id": "join1",
+            "errors": null,
+            "id": 21,
+            "input_connections": {
+                "input1": {
+                    "id": 10,
+                    "output_name": "counts_out"
+                },
+                "input2": {
+                    "id": 20,
+                    "output_name": "out_file1"
+                }
+            },
+            "inputs": [],
+            "label": null,
+            "name": "Join two Datasets",
+            "outputs": [
+                {
+                    "name": "out_file1",
+                    "type": "tabular"
+                }
+            ],
+            "position": {
+                "left": 2271.404780182028,
+                "top": 406.30668475687355
+            },
+            "post_job_actions": {
+                "HideDatasetActionout_file1": {
+                    "action_arguments": {},
+                    "action_type": "HideDatasetAction",
+                    "output_name": "out_file1"
+                }
+            },
+            "tool_id": "join1",
+            "tool_state": "{\"__input_ext\": \"tabular\", \"chromInfo\": \"/opt/galaxy/tool-data/shared/ucsc/chrom/dm6.len\", \"field1\": \"1\", \"field2\": \"1\", \"fill_empty_columns\": {\"fill_empty_columns_switch\": \"no_fill\", \"__current_case__\": 0}, \"header\": \"-H\", \"input1\": {\"__class__\": \"ConnectedValue\"}, \"input2\": {\"__class__\": \"ConnectedValue\"}, \"partial\": \"\", \"unmatched\": \"\", \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "2.1.3",
+            "type": "tool",
+            "uuid": "ca16e46b-664d-4d69-a988-002f802adfba",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "22": {
+            "annotation": "",
+            "content_id": "Cut1",
+            "errors": null,
+            "id": 22,
+            "input_connections": {
+                "columnList": {
+                    "id": 19,
+                    "output_name": "out1"
+                },
+                "input": {
+                    "id": 21,
+                    "output_name": "out_file1"
+                }
+            },
+            "inputs": [],
+            "label": null,
+            "name": "Cut",
+            "outputs": [
+                {
+                    "name": "out_file1",
+                    "type": "tabular"
+                }
+            ],
+            "position": {
+                "left": 2560.320455929024,
+                "top": 649.1552708097212
+            },
+            "post_job_actions": {
+                "HideDatasetActionout_file1": {
+                    "action_arguments": {},
+                    "action_type": "HideDatasetAction",
+                    "output_name": "out_file1"
+                },
+                "RenameDatasetActionout_file1": {
+                    "action_arguments": {
+                        "newname": "Normalized counts for the most differentially expressed genes"
+                    },
+                    "action_type": "RenameDatasetAction",
+                    "output_name": "out_file1"
+                }
+            },
+            "tool_id": "Cut1",
+            "tool_state": "{\"columnList\": {\"__class__\": \"ConnectedValue\"}, \"delimiter\": \"T\", \"input\": {\"__class__\": \"ConnectedValue\"}, \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "1.0.2",
+            "type": "tool",
+            "uuid": "78e785b3-c175-484f-86a0-e3d25ff8bcb0",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "23": {
+            "annotation": "",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2/3.3.0+galaxy0",
+            "errors": null,
+            "id": 23,
+            "input_connections": {
+                "input1": {
+                    "id": 22,
+                    "output_name": "out_file1"
+                }
+            },
+            "inputs": [],
+            "label": "Generate Heatmap of counts",
+            "name": "heatmap2",
+            "outputs": [
+                {
+                    "name": "output1",
+                    "type": "pdf"
+                }
+            ],
+            "position": {
+                "left": 2874.905386062883,
+                "top": 454.7381454908998
+            },
+            "post_job_actions": {
+                "RenameDatasetActionoutput1": {
+                    "action_arguments": {
+                        "newname": "Normalized counts Heatmap"
+                    },
+                    "action_type": "RenameDatasetAction",
+                    "output_name": "output1"
+                }
+            },
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2/3.3.0+galaxy0",
+            "tool_shed_repository": {
+                "changeset_revision": "94f3fd9ade04",
+                "name": "ggplot2_heatmap2",
+                "owner": "iuc",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"__input_ext\": \"tabular\", \"chromInfo\": \"/opt/galaxy/tool-data/shared/ucsc/chrom/dm6.len\", \"cluster_cond\": {\"cluster\": \"yes\", \"__current_case__\": 0, \"cluster_cols_rows\": \"both\", \"distance\": \"euclidean\", \"clustering\": \"complete\"}, \"colorchoice\": {\"type\": \"two\", \"__current_case__\": 1, \"color1\": \"#ffffff\", \"color2\": \"#ff0000\"}, \"image_file_format\": \"pdf\", \"input1\": {\"__class__\": \"ConnectedValue\"}, \"key\": \"\", \"labels\": \"columns\", \"title\": \"\", \"transform\": \"log2plus1\", \"zscore_cond\": {\"zscore\": \"none\", \"__current_case__\": 0, \"scale\": \"none\"}, \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "3.3.0+galaxy0",
+            "type": "tool",
+            "uuid": "84654839-b221-4f62-a43e-3d4d3245f071",
+            "when": null,
+            "workflow_outputs": [
+                {
+                    "label": "Heatmap of log transformed normalized counts",
+                    "output_name": "output1",
+                    "uuid": "6e41e4e3-f417-4843-b3be-5d81b70eabaf"
+                }
+            ]
+        },
+        "24": {
+            "annotation": "",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2/3.3.0+galaxy0",
+            "errors": null,
+            "id": 24,
+            "input_connections": {
+                "input1": {
+                    "id": 22,
+                    "output_name": "out_file1"
+                }
+            },
+            "inputs": [],
+            "label": "Generate Heatmap of Z-scores",
+            "name": "heatmap2",
+            "outputs": [
+                {
+                    "name": "output1",
+                    "type": "pdf"
+                }
+            ],
+            "position": {
+                "left": 2899.706231952903,
+                "top": 852.4572467969889
+            },
+            "post_job_actions": {
+                "RenameDatasetActionoutput1": {
+                    "action_arguments": {
+                        "newname": "Z-scores Heatmap"
+                    },
+                    "action_type": "RenameDatasetAction",
+                    "output_name": "output1"
+                }
+            },
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2/3.3.0+galaxy0",
+            "tool_shed_repository": {
+                "changeset_revision": "94f3fd9ade04",
+                "name": "ggplot2_heatmap2",
+                "owner": "iuc",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"__input_ext\": \"tabular\", \"chromInfo\": \"/opt/galaxy/tool-data/shared/ucsc/chrom/dm6.len\", \"cluster_cond\": {\"cluster\": \"yes\", \"__current_case__\": 0, \"cluster_cols_rows\": \"both\", \"distance\": \"euclidean\", \"clustering\": \"complete\"}, \"colorchoice\": {\"type\": \"three\", \"__current_case__\": 2, \"color1\": \"#0000ff\", \"color2\": \"#ffffff\", \"color3\": \"#ff0000\"}, \"image_file_format\": \"pdf\", \"input1\": {\"__class__\": \"ConnectedValue\"}, \"key\": \"\", \"labels\": \"columns\", \"title\": \"\", \"transform\": \"none\", \"zscore_cond\": {\"zscore\": \"rows\", \"__current_case__\": 1}, \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "3.3.0+galaxy0",
+            "type": "tool",
+            "uuid": "30bf9715-9509-42f8-8a2a-993fc43890b7",
+            "when": null,
+            "workflow_outputs": [
+                {
+                    "label": "Heatmap of Z-scores",
+                    "output_name": "output1",
+                    "uuid": "7892f843-c445-473e-8be1-d603cbe4f2a3"
+                }
+            ]
+        }
+    },
+    "tags": [
+        "transcriptomics",
+        "RNAseq"
+    ],
+    "uuid": "d98c5543-facf-4355-8ace-dcf2d4dd6bde",
+    "version": 1,
+    "release": "0.1"
+}

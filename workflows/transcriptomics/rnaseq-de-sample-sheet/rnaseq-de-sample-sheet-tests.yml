@@ -1,0 +1,165 @@
+- doc: Single-factor design, mut vs wt (same contrast as the rnaseq-de test)
+  job:
+    Count tables:
+      class: Collection
+      collection_type: list
+      elements:
+      - class: File
+        identifier: SRR5085167
+        location: https://zenodo.org/records/14056162/files/SRR5085167.tabular
+        filetype: tabular
+      - class: File
+        identifier: SRR5085168
+        location: https://zenodo.org/records/14056162/files/SRR5085168.tabular
+        filetype: tabular
+      - class: File
+        identifier: SRR5085169
+        location: https://zenodo.org/records/14056162/files/SRR5085169.tabular
+        filetype: tabular
+      - class: File
+        identifier: SRR5085170
+        location: https://zenodo.org/records/14056162/files/SRR5085170.tabular
+        filetype: tabular
+    Sample sheet:
+      class: File
+      path: test-data/sample_sheet.tabular
+      filetype: tabular
+    DESeq2 design formula: "~ Condition"
+    Reference level: wt
+    Count tables have header: true
+    Gene annotation:
+      class: File
+      location: https://zenodo.org/records/14056162/files/Saccharomyces_cerevisiae.R64-1-1.113.gtf
+      filetype: gtf
+    Adjusted p-value threshold: 0.1
+    log2 fold change threshold: 0.5
+  outputs:
+    Annotated DESeq2 results table:
+      asserts:
+      - that: has_text_matching
+        expression: "YML123C\t122.984408[0-9]*\t-1.95380[0-9]*\t0.25691[0-9]*\t-7.6048[0-9]*\t2.853[0-9]*e-14\t7.906[0-9]*e-11\tchrXIII\t24036\t25800\t-\tprotein_coding\tPHO84"
+      - that: has_text_matching
+        expression: "YKL081W\t264.71703[0-9]*\t-0.58476[0-9]*\t0.16868[0-9]*\t-3.4665[0-9]*\t0.000527[0-9]*\t0.0973[0-9]*\tchrXI\t282890\t284455\t\\+\tprotein_coding\tTEF4"
+    Significantly differentially expressed genes:
+      asserts:
+      - that: has_text_matching
+        expression: "YML123C\t122.98[0-9]*\t-1.953[0-9]*"
+      - that: has_text
+        text: "TEF4"
+    DESeq2 Normalized Counts:
+      asserts:
+      - that: has_text_matching
+        expression: "YML123C\t210.50[0-9]*\t180.36[0-9]*\t48.64[0-9]*\t52.43[0-9]*"
+      - that: has_text_matching
+        expression: "YKL081W\t313.76[0-9]*\t322.37[0-9]*\t223.48[0-9]*\t199.24[0-9]*"
+    DESeq2 Plots:
+      asserts:
+      - that: has_size
+        value: 1193021
+        delta: 120000
+    Volcano Plot of DE genes:
+      asserts:
+      - that: has_size
+        value: 301346
+        delta: 30000
+    Heatmap of log transformed normalized counts:
+      asserts:
+      - that: has_size
+        value: 19501
+        delta: 2000
+    Heatmap of Z-scores:
+      asserts:
+      - that: has_size
+        value: 19510
+        delta: 2000
+- doc: Two-factor design accounting for a batch column of the sample sheet
+  job:
+    Count tables:
+      class: Collection
+      collection_type: list
+      elements:
+      - class: File
+        identifier: SRR5085167
+        location: https://zenodo.org/records/14056162/files/SRR5085167.tabular
+        filetype: tabular
+      - class: File
+        identifier: SRR5085168
+        location: https://zenodo.org/records/14056162/files/SRR5085168.tabular
+        filetype: tabular
+      - class: File
+        identifier: SRR5085169
+        location: https://zenodo.org/records/14056162/files/SRR5085169.tabular
+        filetype: tabular
+      - class: File
+        identifier: SRR5085170
+        location: https://zenodo.org/records/14056162/files/SRR5085170.tabular
+        filetype: tabular
+    Sample sheet:
+      class: File
+      path: test-data/sample_sheet.tabular
+      filetype: tabular
+    DESeq2 design formula: "~ Batch_1 + Condition"
+    Reference level: wt
+    Count tables have header: true
+    Gene annotation:
+      class: File
+      location: https://zenodo.org/records/14056162/files/Saccharomyces_cerevisiae.R64-1-1.113.gtf
+      filetype: gtf
+    Adjusted p-value threshold: 0.1
+    log2 fold change threshold: 0.5
+  outputs:
+    Annotated DESeq2 results table:
+      asserts:
+      - that: has_text_matching
+        expression: "YML123C\t122.984408[0-9]*\t-1.95343[0-9]*\t0.31424[0-9]*\t-6.2163[0-9]*\t5.089[0-9]*e-10\t5.725[0-9]*e-07\tchrXIII\t24036\t25800\t-\tprotein_coding\tPHO84"
+      - that: has_text_matching
+        expression: "YKL081W\t264.71703[0-9]*\t-0.59027[0-9]*\t0.21026[0-9]*\t-2.8073[0-9]*\t0.00499[0-9]*\t0.3768[0-9]*\t"
+    Significantly differentially expressed genes:
+      asserts:
+      - that: has_text
+        text: "PHO84"
+      - that: not_has_text
+        text: "TEF4"
+    DESeq2 Normalized Counts:
+      asserts:
+      - that: has_text_matching
+        expression: "YML123C\t210.500[0-9]*\t48.640[0-9]*\t180.363[0-9]*\t52.433[0-9]*"
+- doc: Reference level left empty, so the first level encountered (wt, from SRR5085167) is the reference
+  job:
+    Count tables:
+      class: Collection
+      collection_type: list
+      elements:
+      - class: File
+        identifier: SRR5085167
+        location: https://zenodo.org/records/14056162/files/SRR5085167.tabular
+        filetype: tabular
+      - class: File
+        identifier: SRR5085168
+        location: https://zenodo.org/records/14056162/files/SRR5085168.tabular
+        filetype: tabular
+      - class: File
+        identifier: SRR5085169
+        location: https://zenodo.org/records/14056162/files/SRR5085169.tabular
+        filetype: tabular
+      - class: File
+        identifier: SRR5085170
+        location: https://zenodo.org/records/14056162/files/SRR5085170.tabular
+        filetype: tabular
+    Sample sheet:
+      class: File
+      path: test-data/sample_sheet.tabular
+      filetype: tabular
+    DESeq2 design formula: "~ Condition"
+    Count tables have header: true
+    Gene annotation:
+      class: File
+      location: https://zenodo.org/records/14056162/files/Saccharomyces_cerevisiae.R64-1-1.113.gtf
+      filetype: gtf
+    Adjusted p-value threshold: 0.1
+    log2 fold change threshold: 0.5
+  outputs:
+    Annotated DESeq2 results table:
+      asserts:
+      - that: has_text_matching
+        expression: "YML123C\t122.984408[0-9]*\t-1.95380[0-9]*\t0.25691[0-9]*\t-7.6048[0-9]*\t2.853[0-9]*e-14\t7.906[0-9]*e-11\tchrXIII\t24036\t25800\t-\tprotein_coding\tPHO84"
