@@ -27,25 +27,26 @@ Importing this workflow requires Galaxy 26.1 or newer.
 ## Inputs values
 
 - **Reference genome**: The reference genome used for STAR alignment. This field will be adapted to the genomes available for STAR on your Galaxy instance.
+- **Strandedness**: Library strandedness. For stranded libraries, reverse means that the first read of a pair is complementary to the coding sequence, and forward means it has the same orientation. Used for read counting, stranded coverage and FPKM computation.
 - **DESeq2 design formula**: An R formula starting with `~` built from sample sheet column names, e.g. `~ Condition` for a single factor or `~ Batch_1 + Condition` to account for a batch effect. The **last** variable is the primary factor tested.
-- **Reference level** (optional): The reference level of the primary factor, e.g. `control`. If empty, the first level encountered is used.
+- **Reference level** (optional): The reference level of the primary factor, e.g. `control`. It must be one of the values of the primary factor in the sample sheet. If empty, the first level encountered is used.
 
   The analysis reports a single contrast: one level of the primary factor (the last variable of the design formula) against the reference level. If the primary factor has more than two levels, the compared level is the first non-reference level encountered in sample sheet order; to compare other levels, reorder the samples or run the workflow again with another reference level.
 
-- **Forward adapter** and **Reverse adapter** (optional): Adapter sequences to trim. By default, fastp overlaps both reads and only uses these sequences if R1 and R2 do not overlap. Typical values are TruSeq (`AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC` / `AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT`) and Nextera (`CTGTCTCTTATACACATCTCCGAGCCCACGAGAC` / `CTGTCTCTTATACACATCTGACGCTGCCGACGA`).
-- **Strandedness**: Library strandedness. For stranded libraries, reverse means that the first read of a pair is complementary to the coding sequence, and forward means it has the same orientation. Used for read counting, stranded coverage and FPKM computation.
 - **Adjusted p-value threshold**: Genes with an adjusted p-value below this threshold are considered differentially expressed. Default: 0.05.
 - **log2 fold change threshold**: Genes with an absolute log2 fold change above this value are selected as significantly differentially expressed. A log2 fold change of 1 corresponds to a 2-fold change. Default: 1.0.
-- **Generate additional QC reports**: Whether to compute additional QC metrics: Falco, Picard MarkDuplicates, read distribution over genomic features, gene body coverage and reads per chromosome.
+- **Forward adapter** and **Reverse adapter** (optional): Adapter sequences to trim. By default, fastp overlaps both reads and only uses these sequences if R1 and R2 do not overlap. Typical values are TruSeq (`AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC` / `AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT`) and Nextera (`CTGTCTCTTATACACATCTCCGAGCCCACGAGAC` / `CTGTCTCTTATACACATCTGACGCTGCCGACGA`).
 - **Use featureCounts for generating count tables**: Whether to use featureCounts instead of STAR to generate count tables.
-- **Compute Cufflinks FPKM**: Whether to compute FPKM values with Cufflinks (can be slow).
+- **Generate additional QC reports**: Whether to compute additional QC metrics: Falco, Picard MarkDuplicates, read distribution over genomic features, gene body coverage and reads per chromosome.
 - **Compute StringTie FPKM**: Whether to compute FPKM/TPM values with StringTie.
+- **Compute Cufflinks FPKM**: Whether to compute FPKM values with Cufflinks (can be slow).
 
 ## Processing
 
 ### Sample sheet
 
 - The sample sheet collection is converted to a plain paired collection for processing, and to a table of sample metadata for DESeq2.
+- The design formula and the reference level are checked against that table at the start of the run, alongside read processing. The check itself takes seconds, so it fails as soon as its job has run, and names the problem in its error message, if the formula uses a column that is not in the sample sheet (or the column of sample identifiers), if a sample has no value in one of the columns the formula uses, if the primary factor has fewer than two levels, or if the reference level is not a value of the primary factor. Read processing is not stopped by a failed check, so the count tables can still be used: correct the design and run `rnaseq-de-sample-sheet` on them, or cancel the invocation and start again.
 
 ### RNA-seq read processing (`rnaseq-pe`)
 
@@ -74,9 +75,16 @@ Importing this workflow requires Galaxy 26.1 or newer.
 
 ### Differential expression analysis
 
+- **Sample sheet table**: The sample metadata from the sample sheet, as used by DESeq2.
 - **Annotated DESeq2 results table**: Results for all genes, with gene annotations, fold changes and adjusted p-values.
 - **Significantly differentially expressed genes**: Results passing both the adjusted p-value and the log2 fold change thresholds.
 - **DESeq2 Normalized Counts**: Normalized count matrix across all samples.
 - **DESeq2 Plots**: Diagnostic plots including PCA, dispersion estimates and MA plot.
 - **Volcano Plot of DE genes**: Volcano plot highlighting significantly differentially expressed genes.
 - **Heatmap of Z-scores** and **Heatmap of log transformed normalized counts**: Heatmaps of the significantly differentially expressed genes.
+
+The differential expression datasets in the history are named after these outputs.
+
+## Report
+
+The workflow report (the *Report* tab of the workflow invocation) shows the sample sheet, a link to the MultiQC report, the table of significantly differentially expressed genes, the volcano plot and the Z-score heatmap on one page, with links to the other differential expression outputs.
