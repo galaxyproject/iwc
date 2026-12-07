@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3] - 2026-12-07
+
+### Automatic update
+- `toolshed.g2.bx.psu.edu/repos/iuc/ampvis2_load/ampvis2_load/2.8.11+galaxy4` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/ampvis2_load/ampvis2_load/2.8.11+galaxy5`
+- `toolshed.g2.bx.psu.edu/repos/iuc/ampvis2_export_otu/ampvis2_export_otu/2.8.11+galaxy4` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/ampvis2_export_otu/ampvis2_export_otu/2.8.11+galaxy5`
+- `toolshed.g2.bx.psu.edu/repos/iuc/ampvis2_subset_samples/ampvis2_subset_samples/2.8.11+galaxy4` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/ampvis2_subset_samples/ampvis2_subset_samples/2.8.11+galaxy5`
+- `toolshed.g2.bx.psu.edu/repos/iuc/ampvis2_heatmap/ampvis2_heatmap/2.8.11+galaxy4` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/ampvis2_heatmap/ampvis2_heatmap/2.8.11+galaxy5`
+- `toolshed.g2.bx.psu.edu/repos/iuc/ampvis2_ordinate/ampvis2_ordinate/2.8.11+galaxy4` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/ampvis2_ordinate/ampvis2_ordinate/2.8.11+galaxy5`
+- `toolshed.g2.bx.psu.edu/repos/iuc/mmuphin/mmuphin/1.16.0+galaxy1` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/mmuphin/mmuphin/1.16.0+galaxy2`
+- `toolshed.g2.bx.psu.edu/repos/iuc/volcanoplot/volcanoplot/4.0.3+galaxy0` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/volcanoplot/volcanoplot/4.0.5+galaxy0`
+
 ## [0.2] - 2026-10-19
 
 ### Automatic update
