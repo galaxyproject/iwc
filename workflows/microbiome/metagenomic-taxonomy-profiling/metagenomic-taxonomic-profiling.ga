@@ -5459,13 +5459,105 @@
             ]
         },
         "42": {
-            "annotation": "Take the domain table out of the per-rank collection for its own MultiQC section.",
-            "content_id": "__EXTRACT_DATASET__",
+            "annotation": "Per rank, one row per classifier and sample with the 20 most abundant taxa as columns, for the MultiQC tables.",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
             "errors": null,
             "id": 42,
             "input_connections": {
-                "input": {
+                "infile": {
                     "id": 40,
+                    "output_name": "outfile"
+                }
+            },
+            "inputs": [],
+            "label": "Make one row per classifier and sample",
+            "name": "Text reformatting",
+            "outputs": [
+                {
+                    "name": "outfile",
+                    "type": "input"
+                }
+            ],
+            "position": {
+                "left": 3600,
+                "top": 2345
+            },
+            "post_job_actions": {
+                "HideDatasetActionoutfile": {
+                    "action_type": "HideDatasetAction",
+                    "output_name": "outfile",
+                    "action_arguments": {}
+                }
+            },
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
+            "tool_shed_repository": {
+                "changeset_revision": "ab83aa685821",
+                "name": "text_processing",
+                "owner": "bgruening",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"code\": \"# Turn a per-rank table around: one row per classifier and sample, with the\\n# classifier and the sample in their own columns, then the 20 most abundant taxa,\\n# all other taxa and the unassigned fraction, in percent.\\nBEGIN { TOP = 20; SPLIT = 1; FIRST = \\\"Classifier: sample\\\\tClassifier\\\\tSample\\\" }\\nNR == 1 { for (i = 2; i <= NF; i++) id[i] = $i; nc = NF; next }\\n$1 == \\\"unassigned at this rank\\\" { hasun = 1; for (i = 2; i <= nc; i++) un[i] += $i; next }\\n++n <= TOP { tax[n] = $1; for (i = 2; i <= nc; i++) v[n, i] = $i; next }\\n{ hasother = 1; for (i = 2; i <= nc; i++) other[i] += $i }\\nEND {\\n    m = (n < TOP ? n : TOP)\\n    printf \\\"%s\\\", FIRST\\n    for (j = 1; j <= m; j++) printf \\\"\\\\t%s\\\", tax[j]\\n    if (hasother) printf \\\"\\\\tOther taxa\\\"\\n    if (hasun) printf \\\"\\\\tUnassigned at this rank\\\"\\n    printf \\\"\\\\n\\\"\\n    for (i = 2; i <= nc; i++) {\\n        printf \\\"%s\\\", id[i]\\n        if (SPLIT) {\\n            p = index(id[i], \\\": \\\")\\n            printf \\\"\\\\t%s\\\\t%s\\\", substr(id[i], 1, p - 1), substr(id[i], p + 2)\\n        }\\n        for (j = 1; j <= m; j++) printf \\\"\\\\t%s\\\", v[j, i]\\n        if (hasother) printf \\\"\\\\t%s\\\", other[i] + 0\\n        if (hasun) printf \\\"\\\\t%s\\\", un[i] + 0\\n        printf \\\"\\\\n\\\"\\n    }\\n}\\n\", \"infile\": {\"__class__\": \"ConnectedValue\"}, \"variables\": [], \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "9.5+galaxy3",
+            "type": "tool",
+            "uuid": "fa43637a-7aba-4c1b-926e-ccacfa44f3d4",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "43": {
+            "annotation": "Per rank, one row per classifier and sample with the 10 most abundant taxa, all other taxa and the unassigned fraction, for the MultiQC bar charts.",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
+            "errors": null,
+            "id": 43,
+            "input_connections": {
+                "infile": {
+                    "id": 40,
+                    "output_name": "outfile"
+                }
+            },
+            "inputs": [],
+            "label": "Make bar chart data per rank",
+            "name": "Text reformatting",
+            "outputs": [
+                {
+                    "name": "outfile",
+                    "type": "input"
+                }
+            ],
+            "position": {
+                "left": 3600,
+                "top": 2655
+            },
+            "post_job_actions": {
+                "HideDatasetActionoutfile": {
+                    "action_type": "HideDatasetAction",
+                    "output_name": "outfile",
+                    "action_arguments": {}
+                }
+            },
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
+            "tool_shed_repository": {
+                "changeset_revision": "ab83aa685821",
+                "name": "text_processing",
+                "owner": "bgruening",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"code\": \"# Bar chart data for MultiQC: one row per classifier and sample, the 10 most\\n# abundant taxa, all other taxa and the unassigned fraction, in percent.\\nBEGIN { TOP = 10; SPLIT = 0; FIRST = \\\"Sample\\\" }\\nNR == 1 { for (i = 2; i <= NF; i++) id[i] = $i; nc = NF; next }\\n$1 == \\\"unassigned at this rank\\\" { hasun = 1; for (i = 2; i <= nc; i++) un[i] += $i; next }\\n++n <= TOP { tax[n] = $1; for (i = 2; i <= nc; i++) v[n, i] = $i; next }\\n{ hasother = 1; for (i = 2; i <= nc; i++) other[i] += $i }\\nEND {\\n    m = (n < TOP ? n : TOP)\\n    printf \\\"%s\\\", FIRST\\n    for (j = 1; j <= m; j++) printf \\\"\\\\t%s\\\", tax[j]\\n    if (hasother) printf \\\"\\\\tOther taxa\\\"\\n    if (hasun) printf \\\"\\\\tUnassigned at this rank\\\"\\n    printf \\\"\\\\n\\\"\\n    for (i = 2; i <= nc; i++) {\\n        printf \\\"%s\\\", id[i]\\n        if (SPLIT) {\\n            p = index(id[i], \\\": \\\")\\n            printf \\\"\\\\t%s\\\\t%s\\\", substr(id[i], 1, p - 1), substr(id[i], p + 2)\\n        }\\n        for (j = 1; j <= m; j++) printf \\\"\\\\t%s\\\", v[j, i]\\n        if (hasother) printf \\\"\\\\t%s\\\", other[i] + 0\\n        if (hasun) printf \\\"\\\\t%s\\\", un[i] + 0\\n        printf \\\"\\\\n\\\"\\n    }\\n}\\n\", \"infile\": {\"__class__\": \"ConnectedValue\"}, \"variables\": [], \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "9.5+galaxy3",
+            "type": "tool",
+            "uuid": "c0ffd82c-1aa3-44d3-8eb5-288f57c6b304",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "44": {
+            "annotation": "Take the domain table out of the per-rank collection for its own MultiQC section.",
+            "content_id": "__EXTRACT_DATASET__",
+            "errors": null,
+            "id": 44,
+            "input_connections": {
+                "input": {
+                    "id": 42,
                     "output_name": "outfile"
                 }
             },
@@ -5479,8 +5571,8 @@
                 }
             ],
             "position": {
-                "left": 3600,
-                "top": 2345
+                "left": 3960,
+                "top": 2035
             },
             "post_job_actions": {
                 "HideDatasetActionoutput": {
@@ -5505,14 +5597,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "43": {
+        "45": {
             "annotation": "Take the phylum table out of the per-rank collection for its own MultiQC section.",
             "content_id": "__EXTRACT_DATASET__",
             "errors": null,
-            "id": 43,
+            "id": 45,
             "input_connections": {
                 "input": {
-                    "id": 40,
+                    "id": 42,
                     "output_name": "outfile"
                 }
             },
@@ -5526,8 +5618,8 @@
                 }
             ],
             "position": {
-                "left": 3600,
-                "top": 2655
+                "left": 3960,
+                "top": 2345
             },
             "post_job_actions": {
                 "HideDatasetActionoutput": {
@@ -5552,14 +5644,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "44": {
+        "46": {
             "annotation": "Take the class table out of the per-rank collection for its own MultiQC section.",
             "content_id": "__EXTRACT_DATASET__",
             "errors": null,
-            "id": 44,
+            "id": 46,
             "input_connections": {
                 "input": {
-                    "id": 40,
+                    "id": 42,
                     "output_name": "outfile"
                 }
             },
@@ -5573,8 +5665,8 @@
                 }
             ],
             "position": {
-                "left": 3600,
-                "top": 2965
+                "left": 3960,
+                "top": 2655
             },
             "post_job_actions": {
                 "HideDatasetActionoutput": {
@@ -5599,14 +5691,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "45": {
+        "47": {
             "annotation": "Take the order table out of the per-rank collection for its own MultiQC section.",
             "content_id": "__EXTRACT_DATASET__",
             "errors": null,
-            "id": 45,
+            "id": 47,
             "input_connections": {
                 "input": {
-                    "id": 40,
+                    "id": 42,
                     "output_name": "outfile"
                 }
             },
@@ -5620,8 +5712,8 @@
                 }
             ],
             "position": {
-                "left": 3600,
-                "top": 3275
+                "left": 3960,
+                "top": 2965
             },
             "post_job_actions": {
                 "HideDatasetActionoutput": {
@@ -5646,14 +5738,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "46": {
+        "48": {
             "annotation": "Take the family table out of the per-rank collection for its own MultiQC section.",
             "content_id": "__EXTRACT_DATASET__",
             "errors": null,
-            "id": 46,
+            "id": 48,
             "input_connections": {
                 "input": {
-                    "id": 40,
+                    "id": 42,
                     "output_name": "outfile"
                 }
             },
@@ -5667,8 +5759,8 @@
                 }
             ],
             "position": {
-                "left": 3600,
-                "top": 3585
+                "left": 3960,
+                "top": 3275
             },
             "post_job_actions": {
                 "HideDatasetActionoutput": {
@@ -5693,14 +5785,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "47": {
+        "49": {
             "annotation": "Take the genus table out of the per-rank collection for its own MultiQC section.",
             "content_id": "__EXTRACT_DATASET__",
             "errors": null,
-            "id": 47,
+            "id": 49,
             "input_connections": {
                 "input": {
-                    "id": 40,
+                    "id": 42,
                     "output_name": "outfile"
                 }
             },
@@ -5714,8 +5806,8 @@
                 }
             ],
             "position": {
-                "left": 3600,
-                "top": 3895
+                "left": 3960,
+                "top": 3585
             },
             "post_job_actions": {
                 "HideDatasetActionoutput": {
@@ -5740,14 +5832,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "48": {
+        "50": {
             "annotation": "Take the species table out of the per-rank collection for its own MultiQC section.",
             "content_id": "__EXTRACT_DATASET__",
             "errors": null,
-            "id": 48,
+            "id": 50,
             "input_connections": {
                 "input": {
-                    "id": 40,
+                    "id": 42,
                     "output_name": "outfile"
                 }
             },
@@ -5761,8 +5853,8 @@
                 }
             ],
             "position": {
-                "left": 3600,
-                "top": 4205
+                "left": 3960,
+                "top": 3895
             },
             "post_job_actions": {
                 "HideDatasetActionoutput": {
@@ -5787,26 +5879,343 @@
             "when": null,
             "workflow_outputs": []
         },
-        "49": {
-            "annotation": "MultiQC report with the modules of the classifiers that ran and one abundance table per rank.",
+        "51": {
+            "annotation": "Take the domain bar chart data out of the per-rank collection for its own MultiQC section.",
+            "content_id": "__EXTRACT_DATASET__",
+            "errors": null,
+            "id": 51,
+            "input_connections": {
+                "input": {
+                    "id": 43,
+                    "output_name": "outfile"
+                }
+            },
+            "inputs": [],
+            "label": "Pick domain bar chart data for MultiQC",
+            "name": "Extract dataset",
+            "outputs": [
+                {
+                    "name": "output",
+                    "type": "data"
+                }
+            ],
+            "position": {
+                "left": 4320,
+                "top": 2035
+            },
+            "post_job_actions": {
+                "HideDatasetActionoutput": {
+                    "action_type": "HideDatasetAction",
+                    "output_name": "output",
+                    "action_arguments": {}
+                },
+                "ChangeDatatypeActionoutput": {
+                    "action_type": "ChangeDatatypeAction",
+                    "output_name": "output",
+                    "action_arguments": {
+                        "newtype": "tabular"
+                    }
+                }
+            },
+            "tool_id": "__EXTRACT_DATASET__",
+            "tool_state": "{\"input\": {\"__class__\": \"ConnectedValue\"}, \"which\": {\"which_dataset\": \"by_identifier\", \"__current_case__\": 1, \"identifier\": \"domain\"}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "1.0.2",
+            "type": "tool",
+            "uuid": "dc02284e-df2b-4ee9-98bd-ea5a7881144a",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "52": {
+            "annotation": "Take the phylum bar chart data out of the per-rank collection for its own MultiQC section.",
+            "content_id": "__EXTRACT_DATASET__",
+            "errors": null,
+            "id": 52,
+            "input_connections": {
+                "input": {
+                    "id": 43,
+                    "output_name": "outfile"
+                }
+            },
+            "inputs": [],
+            "label": "Pick phylum bar chart data for MultiQC",
+            "name": "Extract dataset",
+            "outputs": [
+                {
+                    "name": "output",
+                    "type": "data"
+                }
+            ],
+            "position": {
+                "left": 4320,
+                "top": 2345
+            },
+            "post_job_actions": {
+                "HideDatasetActionoutput": {
+                    "action_type": "HideDatasetAction",
+                    "output_name": "output",
+                    "action_arguments": {}
+                },
+                "ChangeDatatypeActionoutput": {
+                    "action_type": "ChangeDatatypeAction",
+                    "output_name": "output",
+                    "action_arguments": {
+                        "newtype": "tabular"
+                    }
+                }
+            },
+            "tool_id": "__EXTRACT_DATASET__",
+            "tool_state": "{\"input\": {\"__class__\": \"ConnectedValue\"}, \"which\": {\"which_dataset\": \"by_identifier\", \"__current_case__\": 1, \"identifier\": \"phylum\"}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "1.0.2",
+            "type": "tool",
+            "uuid": "180868ff-7eaf-4dc9-8048-ec9b86bfbc37",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "53": {
+            "annotation": "Take the class bar chart data out of the per-rank collection for its own MultiQC section.",
+            "content_id": "__EXTRACT_DATASET__",
+            "errors": null,
+            "id": 53,
+            "input_connections": {
+                "input": {
+                    "id": 43,
+                    "output_name": "outfile"
+                }
+            },
+            "inputs": [],
+            "label": "Pick class bar chart data for MultiQC",
+            "name": "Extract dataset",
+            "outputs": [
+                {
+                    "name": "output",
+                    "type": "data"
+                }
+            ],
+            "position": {
+                "left": 4320,
+                "top": 2655
+            },
+            "post_job_actions": {
+                "HideDatasetActionoutput": {
+                    "action_type": "HideDatasetAction",
+                    "output_name": "output",
+                    "action_arguments": {}
+                },
+                "ChangeDatatypeActionoutput": {
+                    "action_type": "ChangeDatatypeAction",
+                    "output_name": "output",
+                    "action_arguments": {
+                        "newtype": "tabular"
+                    }
+                }
+            },
+            "tool_id": "__EXTRACT_DATASET__",
+            "tool_state": "{\"input\": {\"__class__\": \"ConnectedValue\"}, \"which\": {\"which_dataset\": \"by_identifier\", \"__current_case__\": 1, \"identifier\": \"class\"}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "1.0.2",
+            "type": "tool",
+            "uuid": "c90da20d-6dfb-4e9c-baeb-de1715171c36",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "54": {
+            "annotation": "Take the order bar chart data out of the per-rank collection for its own MultiQC section.",
+            "content_id": "__EXTRACT_DATASET__",
+            "errors": null,
+            "id": 54,
+            "input_connections": {
+                "input": {
+                    "id": 43,
+                    "output_name": "outfile"
+                }
+            },
+            "inputs": [],
+            "label": "Pick order bar chart data for MultiQC",
+            "name": "Extract dataset",
+            "outputs": [
+                {
+                    "name": "output",
+                    "type": "data"
+                }
+            ],
+            "position": {
+                "left": 4320,
+                "top": 2965
+            },
+            "post_job_actions": {
+                "HideDatasetActionoutput": {
+                    "action_type": "HideDatasetAction",
+                    "output_name": "output",
+                    "action_arguments": {}
+                },
+                "ChangeDatatypeActionoutput": {
+                    "action_type": "ChangeDatatypeAction",
+                    "output_name": "output",
+                    "action_arguments": {
+                        "newtype": "tabular"
+                    }
+                }
+            },
+            "tool_id": "__EXTRACT_DATASET__",
+            "tool_state": "{\"input\": {\"__class__\": \"ConnectedValue\"}, \"which\": {\"which_dataset\": \"by_identifier\", \"__current_case__\": 1, \"identifier\": \"order\"}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "1.0.2",
+            "type": "tool",
+            "uuid": "eb1d9128-7eb5-4254-84be-2d0dfcda7d53",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "55": {
+            "annotation": "Take the family bar chart data out of the per-rank collection for its own MultiQC section.",
+            "content_id": "__EXTRACT_DATASET__",
+            "errors": null,
+            "id": 55,
+            "input_connections": {
+                "input": {
+                    "id": 43,
+                    "output_name": "outfile"
+                }
+            },
+            "inputs": [],
+            "label": "Pick family bar chart data for MultiQC",
+            "name": "Extract dataset",
+            "outputs": [
+                {
+                    "name": "output",
+                    "type": "data"
+                }
+            ],
+            "position": {
+                "left": 4320,
+                "top": 3275
+            },
+            "post_job_actions": {
+                "HideDatasetActionoutput": {
+                    "action_type": "HideDatasetAction",
+                    "output_name": "output",
+                    "action_arguments": {}
+                },
+                "ChangeDatatypeActionoutput": {
+                    "action_type": "ChangeDatatypeAction",
+                    "output_name": "output",
+                    "action_arguments": {
+                        "newtype": "tabular"
+                    }
+                }
+            },
+            "tool_id": "__EXTRACT_DATASET__",
+            "tool_state": "{\"input\": {\"__class__\": \"ConnectedValue\"}, \"which\": {\"which_dataset\": \"by_identifier\", \"__current_case__\": 1, \"identifier\": \"family\"}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "1.0.2",
+            "type": "tool",
+            "uuid": "dde928d7-cb3f-449c-aa07-89d1a3c5213e",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "56": {
+            "annotation": "Take the genus bar chart data out of the per-rank collection for its own MultiQC section.",
+            "content_id": "__EXTRACT_DATASET__",
+            "errors": null,
+            "id": 56,
+            "input_connections": {
+                "input": {
+                    "id": 43,
+                    "output_name": "outfile"
+                }
+            },
+            "inputs": [],
+            "label": "Pick genus bar chart data for MultiQC",
+            "name": "Extract dataset",
+            "outputs": [
+                {
+                    "name": "output",
+                    "type": "data"
+                }
+            ],
+            "position": {
+                "left": 4320,
+                "top": 3585
+            },
+            "post_job_actions": {
+                "HideDatasetActionoutput": {
+                    "action_type": "HideDatasetAction",
+                    "output_name": "output",
+                    "action_arguments": {}
+                },
+                "ChangeDatatypeActionoutput": {
+                    "action_type": "ChangeDatatypeAction",
+                    "output_name": "output",
+                    "action_arguments": {
+                        "newtype": "tabular"
+                    }
+                }
+            },
+            "tool_id": "__EXTRACT_DATASET__",
+            "tool_state": "{\"input\": {\"__class__\": \"ConnectedValue\"}, \"which\": {\"which_dataset\": \"by_identifier\", \"__current_case__\": 1, \"identifier\": \"genus\"}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "1.0.2",
+            "type": "tool",
+            "uuid": "26fa44d7-85d6-4f83-8358-1ba80b678fc5",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "57": {
+            "annotation": "Take the species bar chart data out of the per-rank collection for its own MultiQC section.",
+            "content_id": "__EXTRACT_DATASET__",
+            "errors": null,
+            "id": 57,
+            "input_connections": {
+                "input": {
+                    "id": 43,
+                    "output_name": "outfile"
+                }
+            },
+            "inputs": [],
+            "label": "Pick species bar chart data for MultiQC",
+            "name": "Extract dataset",
+            "outputs": [
+                {
+                    "name": "output",
+                    "type": "data"
+                }
+            ],
+            "position": {
+                "left": 4320,
+                "top": 3895
+            },
+            "post_job_actions": {
+                "HideDatasetActionoutput": {
+                    "action_type": "HideDatasetAction",
+                    "output_name": "output",
+                    "action_arguments": {}
+                },
+                "ChangeDatatypeActionoutput": {
+                    "action_type": "ChangeDatatypeAction",
+                    "output_name": "output",
+                    "action_arguments": {
+                        "newtype": "tabular"
+                    }
+                }
+            },
+            "tool_id": "__EXTRACT_DATASET__",
+            "tool_state": "{\"input\": {\"__class__\": \"ConnectedValue\"}, \"which\": {\"which_dataset\": \"by_identifier\", \"__current_case__\": 1, \"identifier\": \"species\"}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "1.0.2",
+            "type": "tool",
+            "uuid": "69fdbef4-5440-476c-aa26-74a4bf9757e9",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "58": {
+            "annotation": "MultiQC report with the modules of the classifiers that ran and, per rank, an abundance table and a bar chart with one row per classifier and sample.",
             "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc/1.35+galaxy6",
             "errors": null,
-            "id": 49,
+            "id": 58,
             "input_connections": {
                 "results_0|software_cond|input": {
                     "id": 29,
-                    "output_name": "output"
-                },
-                "results_10|software_cond|input": {
-                    "id": 46,
-                    "output_name": "output"
-                },
-                "results_11|software_cond|input": {
-                    "id": 47,
-                    "output_name": "output"
-                },
-                "results_12|software_cond|input": {
-                    "id": 48,
                     "output_name": "output"
                 },
                 "results_1|software_cond|input": {
@@ -5830,19 +6239,59 @@
                     "output_name": "output"
                 },
                 "results_6|software_cond|input": {
-                    "id": 42,
-                    "output_name": "output"
-                },
-                "results_7|software_cond|input": {
-                    "id": 43,
-                    "output_name": "output"
-                },
-                "results_8|software_cond|input": {
                     "id": 44,
                     "output_name": "output"
                 },
-                "results_9|software_cond|input": {
+                "results_7|software_cond|input": {
+                    "id": 51,
+                    "output_name": "output"
+                },
+                "results_8|software_cond|input": {
                     "id": 45,
+                    "output_name": "output"
+                },
+                "results_9|software_cond|input": {
+                    "id": 52,
+                    "output_name": "output"
+                },
+                "results_10|software_cond|input": {
+                    "id": 46,
+                    "output_name": "output"
+                },
+                "results_11|software_cond|input": {
+                    "id": 53,
+                    "output_name": "output"
+                },
+                "results_12|software_cond|input": {
+                    "id": 47,
+                    "output_name": "output"
+                },
+                "results_13|software_cond|input": {
+                    "id": 54,
+                    "output_name": "output"
+                },
+                "results_14|software_cond|input": {
+                    "id": 48,
+                    "output_name": "output"
+                },
+                "results_15|software_cond|input": {
+                    "id": 55,
+                    "output_name": "output"
+                },
+                "results_16|software_cond|input": {
+                    "id": 49,
+                    "output_name": "output"
+                },
+                "results_17|software_cond|input": {
+                    "id": 56,
+                    "output_name": "output"
+                },
+                "results_18|software_cond|input": {
+                    "id": 50,
+                    "output_name": "output"
+                },
+                "results_19|software_cond|input": {
+                    "id": 57,
                     "output_name": "output"
                 }
             },
@@ -5860,8 +6309,8 @@
                 }
             ],
             "position": {
-                "left": 3960,
-                "top": 2684
+                "left": 4680,
+                "top": 2965
             },
             "post_job_actions": {
                 "RenameDatasetActionhtml_report": {
@@ -5891,7 +6340,7 @@
                 "owner": "iuc",
                 "tool_shed": "toolshed.g2.bx.psu.edu"
             },
-            "tool_state": "{\"comment\": \"\", \"export\": false, \"flat\": false, \"image_content_input\": null, \"png_plots\": false, \"results\": [{\"__index__\": 0, \"software_cond\": {\"software\": \"kraken\", \"__current_case__\": 34, \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 1, \"software_cond\": {\"software\": \"kraken\", \"__current_case__\": 34, \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 2, \"software_cond\": {\"software\": \"metaphlan\", \"__current_case__\": 46, \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 3, \"software_cond\": {\"software\": \"sylphtax\", \"__current_case__\": 30, \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 4, \"software_cond\": {\"software\": \"custom_content\", \"__current_case__\": 56, \"plot_type\": \"bargraph\", \"section_name\": \"mOTUs\", \"title\": \"mOTUs top species\", \"description\": \"Relative abundance in percent of the 10 most abundant species found by mOTUs, all other species, the abundance assigned only above species level and the unassigned fraction.\", \"xlab\": \"\", \"ylab\": \"Percent\", \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 5, \"software_cond\": {\"software\": \"custom_content\", \"__current_case__\": 56, \"plot_type\": \"bargraph\", \"section_name\": \"Kaiju\", \"title\": \"Kaiju top species\", \"description\": \"Relative abundance in percent of the 10 most abundant species found by Kaiju, all other species, the abundance assigned only above species level and the unassigned fraction.\", \"xlab\": \"\", \"ylab\": \"Percent\", \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 6, \"software_cond\": {\"software\": \"custom_content\", \"__current_case__\": 56, \"plot_type\": \"table\", \"section_name\": \"Relative abundance per classifier and sample at domain level\", \"title\": \"\", \"description\": \"Percentage of the profile of each sample assigned to each taxon.\", \"xlab\": \"\", \"ylab\": \"\", \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 7, \"software_cond\": {\"software\": \"custom_content\", \"__current_case__\": 56, \"plot_type\": \"table\", \"section_name\": \"Relative abundance per classifier and sample at phylum level\", \"title\": \"\", \"description\": \"Percentage of the profile of each sample assigned to each taxon.\", \"xlab\": \"\", \"ylab\": \"\", \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 8, \"software_cond\": {\"software\": \"custom_content\", \"__current_case__\": 56, \"plot_type\": \"table\", \"section_name\": \"Relative abundance per classifier and sample at class level\", \"title\": \"\", \"description\": \"Percentage of the profile of each sample assigned to each taxon.\", \"xlab\": \"\", \"ylab\": \"\", \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 9, \"software_cond\": {\"software\": \"custom_content\", \"__current_case__\": 56, \"plot_type\": \"table\", \"section_name\": \"Relative abundance per classifier and sample at order level\", \"title\": \"\", \"description\": \"Percentage of the profile of each sample assigned to each taxon.\", \"xlab\": \"\", \"ylab\": \"\", \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 10, \"software_cond\": {\"software\": \"custom_content\", \"__current_case__\": 56, \"plot_type\": \"table\", \"section_name\": \"Relative abundance per classifier and sample at family level\", \"title\": \"\", \"description\": \"Percentage of the profile of each sample assigned to each taxon.\", \"xlab\": \"\", \"ylab\": \"\", \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 11, \"software_cond\": {\"software\": \"custom_content\", \"__current_case__\": 56, \"plot_type\": \"table\", \"section_name\": \"Relative abundance per classifier and sample at genus level\", \"title\": \"\", \"description\": \"Percentage of the profile of each sample assigned to each taxon.\", \"xlab\": \"\", \"ylab\": \"\", \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 12, \"software_cond\": {\"software\": \"custom_content\", \"__current_case__\": 56, \"plot_type\": \"table\", \"section_name\": \"Relative abundance per classifier and sample at species level\", \"title\": \"\", \"description\": \"Percentage of the profile of each sample assigned to each taxon.\", \"xlab\": \"\", \"ylab\": \"\", \"input\": {\"__class__\": \"ConnectedValue\"}}}], \"title\": \"Metagenomic taxonomic profiling\", \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_state": "{\"comment\": \"\", \"export\": false, \"flat\": false, \"image_content_input\": null, \"png_plots\": false, \"results\": [{\"__index__\": 0, \"software_cond\": {\"software\": \"kraken\", \"__current_case__\": 34, \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 1, \"software_cond\": {\"software\": \"kraken\", \"__current_case__\": 34, \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 2, \"software_cond\": {\"software\": \"metaphlan\", \"__current_case__\": 46, \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 3, \"software_cond\": {\"software\": \"sylphtax\", \"__current_case__\": 30, \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 4, \"software_cond\": {\"software\": \"custom_content\", \"__current_case__\": 56, \"plot_type\": \"bargraph\", \"section_name\": \"mOTUs\", \"title\": \"mOTUs top species\", \"description\": \"Relative abundance in percent of the 10 most abundant species found by mOTUs, all other species, the abundance assigned only above species level and the unassigned fraction.\", \"xlab\": \"\", \"ylab\": \"Percent\", \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 5, \"software_cond\": {\"software\": \"custom_content\", \"__current_case__\": 56, \"plot_type\": \"bargraph\", \"section_name\": \"Kaiju\", \"title\": \"Kaiju top species\", \"description\": \"Relative abundance in percent of the 10 most abundant species found by Kaiju, all other species, the abundance assigned only above species level and the unassigned fraction.\", \"xlab\": \"\", \"ylab\": \"Percent\", \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 6, \"software_cond\": {\"software\": \"custom_content\", \"__current_case__\": 56, \"plot_type\": \"table\", \"section_name\": \"Relative abundance per classifier and sample at domain level\", \"title\": \"\", \"description\": \"One row per classifier and sample. Columns: the 20 most abundant taxa at this rank over all classifiers and samples, all other taxa and the fraction not assigned at this rank, in percent.\", \"xlab\": \"\", \"ylab\": \"\", \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 7, \"software_cond\": {\"software\": \"custom_content\", \"__current_case__\": 56, \"plot_type\": \"bargraph\", \"section_name\": \"Top taxa per classifier and sample at domain level\", \"title\": \"Top taxa at domain level\", \"description\": \"Relative abundance in percent of the 10 most abundant taxa at domain level over all classifiers and samples, all other taxa and the fraction not assigned at this rank.\", \"xlab\": \"\", \"ylab\": \"Percent\", \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 8, \"software_cond\": {\"software\": \"custom_content\", \"__current_case__\": 56, \"plot_type\": \"table\", \"section_name\": \"Relative abundance per classifier and sample at phylum level\", \"title\": \"\", \"description\": \"One row per classifier and sample. Columns: the 20 most abundant taxa at this rank over all classifiers and samples, all other taxa and the fraction not assigned at this rank, in percent.\", \"xlab\": \"\", \"ylab\": \"\", \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 9, \"software_cond\": {\"software\": \"custom_content\", \"__current_case__\": 56, \"plot_type\": \"bargraph\", \"section_name\": \"Top taxa per classifier and sample at phylum level\", \"title\": \"Top taxa at phylum level\", \"description\": \"Relative abundance in percent of the 10 most abundant taxa at phylum level over all classifiers and samples, all other taxa and the fraction not assigned at this rank.\", \"xlab\": \"\", \"ylab\": \"Percent\", \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 10, \"software_cond\": {\"software\": \"custom_content\", \"__current_case__\": 56, \"plot_type\": \"table\", \"section_name\": \"Relative abundance per classifier and sample at class level\", \"title\": \"\", \"description\": \"One row per classifier and sample. Columns: the 20 most abundant taxa at this rank over all classifiers and samples, all other taxa and the fraction not assigned at this rank, in percent.\", \"xlab\": \"\", \"ylab\": \"\", \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 11, \"software_cond\": {\"software\": \"custom_content\", \"__current_case__\": 56, \"plot_type\": \"bargraph\", \"section_name\": \"Top taxa per classifier and sample at class level\", \"title\": \"Top taxa at class level\", \"description\": \"Relative abundance in percent of the 10 most abundant taxa at class level over all classifiers and samples, all other taxa and the fraction not assigned at this rank.\", \"xlab\": \"\", \"ylab\": \"Percent\", \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 12, \"software_cond\": {\"software\": \"custom_content\", \"__current_case__\": 56, \"plot_type\": \"table\", \"section_name\": \"Relative abundance per classifier and sample at order level\", \"title\": \"\", \"description\": \"One row per classifier and sample. Columns: the 20 most abundant taxa at this rank over all classifiers and samples, all other taxa and the fraction not assigned at this rank, in percent.\", \"xlab\": \"\", \"ylab\": \"\", \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 13, \"software_cond\": {\"software\": \"custom_content\", \"__current_case__\": 56, \"plot_type\": \"bargraph\", \"section_name\": \"Top taxa per classifier and sample at order level\", \"title\": \"Top taxa at order level\", \"description\": \"Relative abundance in percent of the 10 most abundant taxa at order level over all classifiers and samples, all other taxa and the fraction not assigned at this rank.\", \"xlab\": \"\", \"ylab\": \"Percent\", \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 14, \"software_cond\": {\"software\": \"custom_content\", \"__current_case__\": 56, \"plot_type\": \"table\", \"section_name\": \"Relative abundance per classifier and sample at family level\", \"title\": \"\", \"description\": \"One row per classifier and sample. Columns: the 20 most abundant taxa at this rank over all classifiers and samples, all other taxa and the fraction not assigned at this rank, in percent.\", \"xlab\": \"\", \"ylab\": \"\", \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 15, \"software_cond\": {\"software\": \"custom_content\", \"__current_case__\": 56, \"plot_type\": \"bargraph\", \"section_name\": \"Top taxa per classifier and sample at family level\", \"title\": \"Top taxa at family level\", \"description\": \"Relative abundance in percent of the 10 most abundant taxa at family level over all classifiers and samples, all other taxa and the fraction not assigned at this rank.\", \"xlab\": \"\", \"ylab\": \"Percent\", \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 16, \"software_cond\": {\"software\": \"custom_content\", \"__current_case__\": 56, \"plot_type\": \"table\", \"section_name\": \"Relative abundance per classifier and sample at genus level\", \"title\": \"\", \"description\": \"One row per classifier and sample. Columns: the 20 most abundant taxa at this rank over all classifiers and samples, all other taxa and the fraction not assigned at this rank, in percent.\", \"xlab\": \"\", \"ylab\": \"\", \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 17, \"software_cond\": {\"software\": \"custom_content\", \"__current_case__\": 56, \"plot_type\": \"bargraph\", \"section_name\": \"Top taxa per classifier and sample at genus level\", \"title\": \"Top taxa at genus level\", \"description\": \"Relative abundance in percent of the 10 most abundant taxa at genus level over all classifiers and samples, all other taxa and the fraction not assigned at this rank.\", \"xlab\": \"\", \"ylab\": \"Percent\", \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 18, \"software_cond\": {\"software\": \"custom_content\", \"__current_case__\": 56, \"plot_type\": \"table\", \"section_name\": \"Relative abundance per classifier and sample at species level\", \"title\": \"\", \"description\": \"One row per classifier and sample. Columns: the 20 most abundant taxa at this rank over all classifiers and samples, all other taxa and the fraction not assigned at this rank, in percent.\", \"xlab\": \"\", \"ylab\": \"\", \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 19, \"software_cond\": {\"software\": \"custom_content\", \"__current_case__\": 56, \"plot_type\": \"bargraph\", \"section_name\": \"Top taxa per classifier and sample at species level\", \"title\": \"Top taxa at species level\", \"description\": \"Relative abundance in percent of the 10 most abundant taxa at species level over all classifiers and samples, all other taxa and the fraction not assigned at this rank.\", \"xlab\": \"\", \"ylab\": \"Percent\", \"input\": {\"__class__\": \"ConnectedValue\"}}}], \"title\": \"Metagenomic taxonomic profiling\", \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
             "tool_uuid": null,
             "tool_version": "1.35+galaxy6",
             "type": "tool",
