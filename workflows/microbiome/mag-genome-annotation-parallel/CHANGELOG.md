@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.7] - 2026-10-29
+
+### Added
+- `Run ToolDistillator` (default: `Yes`) to make ToolDistillator optional: set it to `No` to skip the collection of standardized annotation metadata. Its bakta section runs only when Bakta runs.
+
+### Fixed
+- Point `toolshed.g2.bx.psu.edu/repos/iuc/collection_column_join/collection_column_join/0.0.3` at its installable changeset revision `4b00d89e8690` (was `3ddd99c7efee`).
+
+## [0.6] - 2026-09-23
+
+### Changed
+- Update authors and add the FAIRyMAGs consortium as author
+- Add a README to the workflow
+
+## [0.5] - 2026-09-07
+
+### Automatic update
+- `toolshed.g2.bx.psu.edu/repos/iuc/bakta/bakta/1.9.4+galaxy1` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/bakta/bakta/1.9.4+galaxy2`
+- `toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3` was updated to `toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.11+galaxy0`
+- `toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc/1.35+galaxy2` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc/1.35+galaxy4`
+
 ## [0.4] - 2026-07-20
 
 ### Automatic update

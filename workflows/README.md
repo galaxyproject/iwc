@@ -184,7 +184,7 @@ For example:
 workflows/<category>/<workflow>/.wt_instance
 ```
 
-When a pull request changes a workflow directory containing `.wt_instance`, the PR test job runs in the protected GitHub environment that provides the `GALAXY_USER_KEY` secret for that instance. This may require approval from maintainers before the test job can access the secret and run.
+When a pull request changes a workflow directory containing `.wt_instance`, the workflow is tested in the GitHub environment that provides the `GALAXY_USER_KEY` secret for that instance. GitHub doesn't pass secrets to `pull_request` runs from forks, so for pull requests from forks the regular test job skips these workflows. They are tested instead by a separate `pull_request_target` run ("Galaxy Workflow Tests on external instances for PRs from forks") with the pull request's workflow directories, in the `pr-secrets` environment, which a maintainer must approve. Before approving, review the pull request, in particular `.wt_instance` and the test definitions, and check that the commit in the job name is the one you reviewed.
 
 ##### Use build-in indexes
 
@@ -212,6 +212,29 @@ $ planemo dockstore_init .
 ```
 
 to generate a `.dockstore.yml` file.
+
+#### Dockstore collections
+
+Every workflow is listed in at least one [collection](https://dockstore.org/organizations/iwc) on Dockstore, and [iwc.galaxyproject.org](https://iwc.galaxyproject.org) groups the workflows by those collections.
+[dockstore-collections.yml](dockstore-collections.yml) says which collections a workflow is in. It maps directories to collections, and the most specific directory wins.
+
+A workflow in an existing category directory needs nothing: it gets the collections of that directory.
+If you created a new category directory, or the workflow belongs in other collections than its neighbours, add a line under `assignments`:
+
+```yaml
+assignments:
+  virology: [Virology]
+  virology/generic-non-segmented-viral-variant-calling: [Virology, variant-calling]
+```
+
+A collection that doesn't exist on Dockstore yet also needs an entry under `collections`, and is created from it.
+Pull requests fail if a workflow is in no collection. You can run the same check with
+
+```console
+$ python scripts/dockstore_collections.py check
+```
+
+Once your pull request is merged and Dockstore has registered the workflow, a daily GitHub workflow adds it to its collections. There is nothing to do on Dockstore by hand.
 
 We now only need a README.md file that briefly describes the workflow and a CHANGELOG.md file
 that lists changes, additions and fixed. Please follow the formatting and principles proposed on [keepachangelog.com](https://keepachangelog.com/en/1.0.0/).
