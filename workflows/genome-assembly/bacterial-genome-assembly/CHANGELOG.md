@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.0.4] - 2026-12-07
+
+### Automatic update
+- `toolshed.g2.bx.psu.edu/repos/iuc/bandage/bandage_info/2022.09+galaxy2` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/bandage/bandage_info/2022.09+galaxy3`
+- `toolshed.g2.bx.psu.edu/repos/iuc/bandage/bandage_image/2022.09+galaxy4` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/bandage/bandage_image/2022.09+galaxy5`
+
 ## [2.0.3] - 2026-10-05
 
 ### Automatic update
