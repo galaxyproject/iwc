@@ -1,48 +1,64 @@
-# Metagenomics Taxonomy Profiling
+# Metagenomic Taxonomic Community Profiling
 
-This workflow performs taxonomic profiling on metagenomic short-read quality-controlled and host/contaminant removed data by running multiple profilers in parallel, standardizing their outputs and generating visualizations through interactive Krona plots and aggregated MultiQC reports.
+This workflow performs taxonomic profiling of quality-controlled, host-removed metagenomic short reads with a selectable set of profilers, standardises their outputs with taxpasta, combines all profiles into tables summarised per taxonomic rank, and generates Krona charts and a MultiQC report.
+
+Each profiler runs in its own subworkflow and can be switched on or off with a workflow input. The Bracken subworkflow is nested in the Kraken2 subworkflow, so it reuses the Kraken2 reports and can only run when Kraken2 runs:
+
+| Profiler | Approach | Taxonomy |
+| --- | --- | --- |
+| **Kraken2** | k-mer matching against genomes | NCBI |
+| **Bracken** | re-estimation of the Kraken2 abundances (reuses the Kraken2 reports, Kraken2 is not run a second time) | NCBI |
+| **MetaPhlAn** | clade-specific marker genes | NCBI identifiers of the marker database |
+| **Sylph** | k-mer containment against genome sketches, with sylph-tax | depends on the database (e.g. GTDB) |
+| **mOTUs** | universal single-copy marker genes | NCBI |
+| **Kaiju** | protein-level matches of translated reads against a protein database | NCBI |
 
 ## Inputs
 
 ### Reads
 
-- **Metagenomic Reads after Quality Control and Host/Contamination Removal**: a paired collection (`list:paired`) of metagenomic short reads in `fastqsanger` or `fastqsanger.gz` format. Reads must already be quality controlled and cleaned from host/contaminant reads, for example with the IWC *Host or contamination removal on short reads* workflow. One list element is expected per sample; the element identifiers are used as sample names in all generated profiles and reports.
+- **Metagenomic reads after quality control and host removal**: a paired collection (`list:paired`) of metagenomic short reads in `fastqsanger` or `fastqsanger.gz` format. Reads must already be quality controlled and cleaned of host/contaminant reads, for example with the IWC *Host or contamination removal on short reads* workflow. The element identifiers are used as sample names in all profiles and reports.
 
-### Reference databases and parameters
+### Choosing the profilers
 
-All database inputs are text parameters. Their value is the identifier of a database installed on the Galaxy server, as listed in the corresponding tool form (the workflow form only offers the identifiers accepted by the connected tool). The values used in the workflow tests are given as examples.
+- **Run Kraken2**, **Run Bracken**, **Run MetaPhlAn**, **Run Sylph**, **Run mOTUs**, **Run Kaiju**: switch each profiler on (default) or off. Bracken only runs when Kraken2 runs too. At least one profiler must be switched on.
 
-- **Reference Taxonomy Database for Kraken2**: identifier of a Kraken2 database (e.g. `k2_minusb_20210517`). Kraken2 classifies each read against this database. The details of the content of the  pre-built RefSeq databases can be found in [Ben Langmead's AWS indexes](https://benlangmead.github.io/aws-indexes/k2).
-- **Reference Taxonomy Database for Bracken**: identifier of a Bracken k-mer distribution (e.g. `k2_minusb_20210517`). It must have been built from the same Kraken2 database as above; otherwise, the Bracken abundance re-estimation is not valid. Bracken distributions are also built for a given read length, which should match the length of the input reads.
-- **Taxonomic Level for Abundance Re-estimation for Bracken**: rank at which Bracken re-estimates abundances. One of `D` (domain), `P` (phylum), `C` (class), `O` (order), `F` (family), `G` (genus), `S` (species, default), `S1` (subspecies 1) or `S2` (subspecies 2).
-- **Reference Taxonomy Database for MetaPhlAn**: identifier of a MetaPhlAn marker gene database (e.g. `mpa_vJan21_TOY_CHOCOPhlAnSGB_202103-23012026`). The test uses a toy database; for real analyses, a full CHOCOPhlAn SGB database should be used.
-- **Reference Database for Sylph**: identifier of a Sylph genome sketch database (`.syldb`, e.g. `sylph_downloaded_12122025_OceanDNA-c200-v0.3.syldb`).
-- **Reference Taxonomy Metadata for Sylph**: identifier of the sylph-tax taxonomy metadata (e.g. `sylph_tax_downloaded_08112025`). It links the genomes of the Sylph database to a taxonomy, so it must correspond to the selected Sylph database (e.g. GTDB metadata for a GTDB genome database).
-- **NCBI Taxonomy for Kraken2/Bracken taxpasta** and **NCBI Taxonomy for MetaPhlAn taxpasta**: version of the NCBI taxonomy dump (e.g. `2024-06-05`) that taxpasta uses to add taxon names, ranks and lineages to the standardized profiles. Ideally, it should match the NCBI taxonomy version used to build the corresponding profiler database. The same value is usually given for both inputs.
+### Reference databases
 
-## Workflow Overview
+All database inputs are the identifiers of databases installed on the Galaxy server (the workflow form only offers the values accepted by the connected tool). A database must be selected even when the corresponding profiler is switched off; it is then not used.
 
-1. **Taxonomy Profiling** using
+- **Kraken2 database**: e.g. `k2_minusb_20210517`. The content of the pre-built RefSeq databases is described in [Ben Langmead's AWS indexes](https://benlangmead.github.io/aws-indexes/k2).
+- **Bracken database**: k-mer distribution built from the same Kraken2 database as above and for the read length of the input reads; otherwise the re-estimation is not valid.
+- **Bracken taxonomic level**: rank at which Bracken re-estimates abundances: `D`, `P`, `C`, `O`, `F`, `G`, `S` (species, default), `S1` or `S2`.
+- **MetaPhlAn database**: MetaPhlAn marker gene database (e.g. a CHOCOPhlAn SGB database).
+- **Sylph database** and **Sylph taxonomy metadata**: Sylph genome sketch database and the matching sylph-tax metadata (e.g. GTDB metadata for a GTDB genome database).
+- **mOTUs database**: mOTUs database (e.g. version 3.1.0).
+- **Kaiju database**: Kaiju database (e.g. viral genomes from NCBI RefSeq for tests, `refseq`, `nr` or `nr_euk` for real data).
+- **NCBI taxonomy**: NCBI taxonomy version used by taxpasta to add names, ranks and lineages to the standardised profiles. Ideally it matches the taxonomy used to build the profiler databases.
 
-   - **Kraken2** (k-mer approach) with abundance re-estimation with **Bracken**
-   - **MetaPhlAn** (marker-based approach)
-   - **sylph** (k-mer approach)
+## Workflow overview
 
-2. **Standardization** of Kraken2/Bracken and MetaPhlAn outputs using **TaxPasta**
-
-3. **Visualization** using
-   - **Krona** to generate interactive, hierarchical plots for exploring taxonomy profiles.
-   - **MultiQC** for aggregated HTML report for cross-sample and cross-tools comparisons
+1. **Profiling**, one subworkflow per selected profiler, each also producing a **Krona** chart. For mOTUs and Kaiju, the reads are decompressed first: mOTUs recognises compressed files only by their `.gz` file name extension, and Kaiju reads uncompressed FASTQ only. Kaiju classifications are summarised per sample at species level with kaiju2table.
+2. **Standardisation** with **taxpasta** of the Kraken2, Bracken, MetaPhlAn, mOTUs and Kaiju profiles, one sample at a time, adding taxon name, rank and full lineages. Samples are then joined with their names in a `sample` column (no header manipulation, so columns cannot be shifted). Two profiler-specific preparation steps make the standardised values comparable:
+   - MetaPhlAn reports a cumulative abundance for every rank (kingdom ... SGB). Only the species rows (and the unclassified fraction) are passed to taxpasta, so that the same reads are not counted several times and SGB rows (which have no NCBI identifier) are not added to the unclassified fraction.
+   - mOTUs relative abundances are converted to integer parts per million, as taxpasta does for MetaPhlAn.
+   - Sylph profiles (GTDB taxonomy) are converted to the same columns with the GTDB lineage.
+3. **Combination** of the standardised profiles of all profilers that ran into one table, then **summary per taxonomic rank**: the abundances of each profiler are summed up to domain, phylum, class, order, family, genus and species and expressed as percentage of the profile of each sample (including an "unassigned at this rank" row).
+4. **Abundance tables per rank**: for each rank from domain to species, a table with one row per taxon name and one column per profiler and sample, sorted by decreasing mean percentage. The first header row names the classifier, the second the sample. They are returned as a collection with one element per rank.
+5. **MultiQC** report with the Kraken2 and Bracken (Kraken module, Bracken samples have a `_Bracken` suffix), MetaPhlAn and Sylph modules, plus a bar chart of the 10 most abundant species for mOTUs and for Kaiju (which have no MultiQC module in the Galaxy MultiQC wrapper), and one section per rank with the abundance table, which covers all profilers. Sylph samples are named like the other profilers so that they share one row in the General Statistics. Only the profilers that ran are shown.
 
 ## Outputs
 
-- Taxonomic profiles (Kraken2, Kraken2 + Bracken, MetaPhlAn, sylph)
-- Standardized taxonomy tables (TaxPasta)
-- Krona interactive plots
-- MultiQC HTML report
+- Per profiler (only when it ran): raw profiles (Kraken2 classification and report, Bracken reports, MetaPhlAn profile, Sylph profile and merged table, mOTUs profile, Kaiju read classification and species profile), a Krona chart and the standardised profile table (`sample, taxonomy_id, name, rank, lineage, id_lineage, rank_lineage, count`).
+- **Standardised profiles of all classifiers**: the standardised tables of all profilers that ran, with a `classifier` column.
+- **Abundances per taxonomic rank**: long table `classifier, sample, rank, taxonomy_id, name, count, percentage`.
+- **Abundance tables per rank**: collection with one wide table of percentages per rank (`domain`, `phylum`, `class`, `order`, `family`, `genus`, `species`), one column per profiler and sample, with the classifier on the first and the sample on the second header row.
+- Outputs are tagged by profiler (`kraken2`, `bracken`, `metaphlan`, `sylph`, `motus`, `kaiju`) or `combined`; intermediate datasets are hidden.
+- **MultiQC report**.
+
+Counts are not comparable between profilers (reads for Kraken2, Bracken and Kaiju, parts per million of the relative abundance for MetaPhlAn, mOTUs and Sylph); use the percentages to compare profilers. Kraken2, Bracken, MetaPhlAn, mOTUs and Kaiju use NCBI taxon names, Sylph uses the names of its database (e.g. GTDB), so the same organism can appear under different names (e.g. *Proteobacteria* and *Pseudomonadota*).
 
 ## Comparison with similar workflows
 
 - **Metagenomics Taxonomic and Antibiotic Resistance Gene (ARG) Profiling** (`microbiome/metagenomic-raw-reads-amr-analysis`): profiles taxonomy with Sylph only and focuses on antibiotic resistance gene prediction. Use it when ARG profiling is the main goal.
 - **MAGs taxonomy annotation** (`microbiome/mags-taxonomy-annotation`): assigns taxonomy to assembled metagenome-assembled genomes, not to reads.
-
