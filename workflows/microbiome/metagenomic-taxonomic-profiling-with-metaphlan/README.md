@@ -7,7 +7,9 @@ This workflow performs taxonomic profiling of quality-controlled and host/contam
 
 ## **Inputs**
 - Quality-controlled paired-end FASTQ files
-- Host-derived reads removed **if applicable** (only required when samples contain host DNA)
+- Host/contaminant-derived reads removed **if applicable** (only required when samples contain host DNA)
+- Reference taxonomy database for MetaPhlAn
+- NCBI taxonomy database for TaxPasta
 
 ---
 
@@ -16,6 +18,12 @@ This workflow performs taxonomic profiling of quality-controlled and host/contam
 - Standardized MetaPhlAn taxonomy profile: a standardized taxonomy table containing taxonomic identifiers, names, ranks and sample-specific abundance values.
 - Krona chart for MetaPhlAn community profile: an interactive visualization of taxonomic community profiles.
 - MultiQC HTML report: an aggregated report of the MetaPhlAn taxonomic profiles and the standardized taxonomy table.  
+
+---
+
+## **Comparison with similar workflows**
+
+- **Taxonomy Profiling and Visualisation with Krona**: uses Kraken2 for taxonomic profiling. In contrast, this workflow uses MetaPhlAn's marker-based approach to estimate taxonomic relative abundances and provides standardized profiles for single- and multi-sample analyses.
 
 ---
 
