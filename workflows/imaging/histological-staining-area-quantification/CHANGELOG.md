@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.4] - 2026-12-07
+
+### Automatic update
+- `toolshed.g2.bx.psu.edu/repos/imgteam/2d_auto_threshold/ip_threshold/0.25.2+galaxy0` was updated to `toolshed.g2.bx.psu.edu/repos/imgteam/2d_auto_threshold/ip_threshold/0.25.2+galaxy1`
+- `toolshed.g2.bx.psu.edu/repos/imgteam/2d_feature_extraction/ip_2d_feature_extraction/0.25.2+galaxy1` was updated to `toolshed.g2.bx.psu.edu/repos/imgteam/2d_feature_extraction/ip_2d_feature_extraction/0.25.2+galaxy2`
+
 ## [0.1.3] - 2026-08-24
 
 ### Automatic update
