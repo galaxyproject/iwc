@@ -1,6 +1,6 @@
 - doc: Test outline for Scaffolding-with-Hi-C-data-VGP8
   job:
-    Assembly GFA:
+    Assembly GFA: &id001
       class: File
       filetype: gfa1
       hashes:
@@ -9,7 +9,7 @@
       location: https://zenodo.org/records/17190637/files/Assembly%20GFA.gfa1
     Assembly Name: test
     Database for Busco Lineage: v5
-    Estimated genome size - Parameter File:
+    Estimated genome size - Parameter File: &id002
       class: File
       filetype: expression.json
       hashes:
@@ -17,7 +17,7 @@
         hash_value: 71cb196fbcdbf99c80d431de60704386d3a92d5f
       location: https://zenodo.org/records/17190637/files/Estimated%20genome%20size%20-%20Parameter%20File.expression.json
     Haplotype: Haplotype 1
-    Hi-C reads:
+    Hi-C reads: &id003
       class: Collection
       collection_type: list:paired
       elements:
@@ -188,6 +188,7 @@
     Restriction enzymes: arima2
     Species Name: test
     Trim Hi-C Data?: false
+    Use BWA-MEM instead of BWA-MEM2: false
   outputs:
     Assembly Statistics for s2:
       asserts:
@@ -216,6 +217,14 @@
           text: "Hi-C Alignment Stats pre-scaffolding for Haplotype 1\t1.26354"
       - has_text:
           text: "Hi-C Alignment Stats scaffolds for Haplotype 1\t1.26353\t0.0\t0.033956"
+    Hi-C duplication stats on contigs:
+      asserts:
+      - has_text:
+          text: 'PAIRED: 33952'
+      - has_text:
+          text: 'WRITTEN: 32701'
+      - has_text:
+          text: 'DUPLICATE PAIR: 4510'
     'Hi-C duplication stats on scaffolds: MultiQc':
       asserts:
       - has_size:
@@ -230,12 +239,17 @@
     Hi-C maps:
       asserts:
       - has_size:
-          delta: 50000
-          value: 835200
+          delta: 60000
+          value: 1196776
     Merged Alignment stats:
       asserts:
       - has_text:
           text: "bases mapped:\t5093400\t5093400"
+    Merged Hi-C Alignments on contigs:
+      asserts:
+      - has_size:
+          delta: 200000
+          value: 4026905
     'Reconciliated Scaffolds: gfa':
       asserts:
       - has_n_lines:
@@ -261,3 +275,135 @@
       asserts:
       - has_text:
           text: "reads mapped and paired:\t33952"
+- doc: Test the BWA-MEM alignment path (instead of BWA-MEM2)
+  job:
+    Assembly GFA: *id001
+    Assembly Name: test
+    Database for Busco Lineage: v5
+    Estimated genome size - Parameter File: *id002
+    Haplotype: Haplotype 1
+    Hi-C reads: *id003
+    Lineage: vertebrata_odb10
+    Minimum Mapping Quality: 10
+    Restriction enzymes: arima2
+    Species Name: test
+    Trim Hi-C Data?: false
+    Use BWA-MEM instead of BWA-MEM2: true
+  outputs:
+    Assembly Statistics for s2:
+      asserts:
+      - has_text:
+          text: "Total scaffold length\t5,788,676"
+    Compleasm Full Table Busco:
+      asserts:
+      - has_n_lines:
+          n: 3355
+    Deduplicated Hi-C alignments on contigs:
+      asserts:
+      - has_size:
+          delta: 100000
+          value: 3764499
+    Hi-C Alignment Stats pre-scaffolding:
+      asserts:
+      - has_text:
+          text: "SN\treads mapped and paired:\t33952"
+    Hi-C Alignment Stats scaffolds:
+      asserts:
+      - has_text:
+          text: "SN\treads mapped and paired:\t33952"
+    Hi-C alignments on Scaffolds stats multiqc:
+      asserts:
+      - has_text:
+          text: "Hi-C Alignment Stats pre-scaffolding for Haplotype 1\t1.26354"
+      - has_text:
+          text: "Hi-C Alignment Stats scaffolds for Haplotype 1\t1.26353\t0.0\t0.033956"
+    Hi-C duplication stats on contigs:
+      asserts:
+      - has_text:
+          text: 'PAIRED: 33952'
+      - has_text:
+          text: 'WRITTEN: 32701'
+      - has_text:
+          text: 'DUPLICATE PAIR: 4510'
+    'Hi-C duplication stats on scaffolds: MultiQc':
+      asserts:
+      - has_size:
+          delta: 500000
+          value: 2183696
+    'Hi-C duplication stats on scaffolds: Raw':
+      asserts:
+      - has_text:
+          text: "total_dups\t1327"
+      - has_text:
+          text: "total_nodups\t5990"
+    Hi-C maps:
+      asserts:
+      - has_size:
+          delta: 60000
+          value: 1196776
+    Merged Alignment stats:
+      asserts:
+      - has_text:
+          text: "bases mapped:\t5093400\t5093400"
+    Merged Hi-C Alignments on contigs:
+      asserts:
+      - has_size:
+          delta: 200000
+          value: 4034231
+    'Reconciliated Scaffolds: gfa':
+      asserts:
+      - has_n_lines:
+          n: 5
+    Scaffolding Plots:
+      asserts:
+      - has_size:
+          delta: 30000
+          value: 118911
+    Scaffolds Compleasm Summary:
+      asserts:
+      - has_text:
+          text: S:0.00%, 0
+    Suffixed AGP:
+      asserts:
+      - has_text:
+          text: scaffold_1.H1
+    Summary Numbers Contigs:
+      asserts:
+      - has_text:
+          text: "bases mapped:\t5093400"
+    Summary Numbers Scaffolds:
+      asserts:
+      - has_text:
+          text: "reads mapped and paired:\t33952"
+- doc: Test Hi-C trimming, trimmed reads must be used for the contig and scaffold
+    alignments
+  job:
+    Assembly GFA: *id001
+    Assembly Name: test
+    Database for Busco Lineage: v5
+    Estimated genome size - Parameter File: *id002
+    Haplotype: Haplotype 1
+    Hi-C reads: *id003
+    Lineage: vertebrata_odb10
+    Minimum Mapping Quality: 10
+    Restriction enzymes: arima2
+    Species Name: test
+    Trim Hi-C Data?: true
+    Use BWA-MEM instead of BWA-MEM2: false
+  outputs:
+    Suffixed AGP:
+      asserts:
+      - has_text:
+          text: scaffold_1.H1
+    Summary Numbers Contigs:
+      asserts:
+      - not_has_text:
+          text: "bases mapped:\t5093400"
+      - has_text_matching:
+          expression: "bases mapped:\t4[89]\\d{5}\\b"
+    Summary Numbers Scaffolds:
+      asserts:
+      - not_has_text:
+          text: "bases mapped:\t5093400"
+      - has_text_matching:
+          expression: "bases mapped:\t4[89]\\d{5}\\b"
