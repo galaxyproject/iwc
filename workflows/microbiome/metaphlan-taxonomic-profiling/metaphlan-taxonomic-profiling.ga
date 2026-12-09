@@ -130,10 +130,139 @@
             "workflow_outputs": []
         },
         "3": {
+            "errors": null,
+            "type": "tool",
+            "inputs": [],
+            "when": null,
+            "id": 3,
+            "label": "List MetaPhlAn sample names",
+            "name": "Extract element identifiers",
+            "annotation": "List the sample names of the reads collection, one per line.",
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/collection_element_identifiers/collection_element_identifiers/0.0.3",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/collection_element_identifiers/collection_element_identifiers/0.0.3",
+            "tool_version": "0.0.3",
+            "tool_shed_repository": {
+                "changeset_revision": "3e27acfa4830",
+                "name": "collection_element_identifiers",
+                "owner": "iuc",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "input_connections": {
+                "input_collection": {
+                    "id": 0,
+                    "output_name": "output"
+                }
+            },
+            "outputs": [
+                {
+                    "name": "output",
+                    "type": "txt"
+                }
+            ],
+            "post_job_actions": {
+                "HideDatasetActionoutput": {
+                    "action_arguments": {},
+                    "action_type": "HideDatasetAction",
+                    "output_name": "output"
+                }
+            },
+            "position": {
+                "left": 0,
+                "top": 655
+            },
+            "uuid": "655aea9b-d0ab-4259-bf97-8744cb7582fa",
+            "workflow_outputs": [],
+            "tool_state": "{\"input_collection\": {\"__class__\": \"ConnectedValue\"}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}"
+        },
+        "4": {
+            "errors": null,
+            "type": "tool",
+            "inputs": [],
+            "when": null,
+            "id": 4,
+            "label": "Put each MetaPhlAn sample name in its own file",
+            "name": "Split file",
+            "annotation": "One file per sample name. The files are numbered, so the samples keep the order of the reads collection.",
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/bgruening/split_file_to_collection/split_file_to_collection/0.5.2",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/split_file_to_collection/split_file_to_collection/0.5.2",
+            "tool_version": "0.5.2",
+            "tool_shed_repository": {
+                "changeset_revision": "2dae863c8f42",
+                "name": "split_file_to_collection",
+                "owner": "bgruening",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "input_connections": {
+                "split_parms|input": {
+                    "id": 3,
+                    "output_name": "output"
+                }
+            },
+            "outputs": [
+                {
+                    "name": "list_output_generic",
+                    "type": "input"
+                }
+            ],
+            "post_job_actions": {
+                "HideDatasetActionlist_output_generic": {
+                    "action_arguments": {},
+                    "action_type": "HideDatasetAction",
+                    "output_name": "list_output_generic"
+                }
+            },
+            "position": {
+                "left": 300,
+                "top": 655
+            },
+            "uuid": "75632771-7a4c-4317-81ef-80f330bdfb1a",
+            "workflow_outputs": [],
+            "tool_state": "{\"split_parms\": {\"select_ftype\": \"generic\", \"__current_case__\": 6, \"input\": {\"__class__\": \"ConnectedValue\"}, \"split_method\": {\"select_split_method\": \"number\", \"__current_case__\": 1, \"record_length\": \"1\"}, \"select_mode\": {\"mode\": \"chunk\", \"__current_case__\": 0, \"chunksize\": \"1\"}, \"newfilenames\": \"sample_name\", \"select_allocate\": {\"allocate\": \"batch\", \"__current_case__\": 1}}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}"
+        },
+        "5": {
+            "errors": null,
+            "type": "tool",
+            "inputs": [],
+            "when": null,
+            "id": 5,
+            "label": "Read MetaPhlAn sample names",
+            "name": "Parse parameter value",
+            "annotation": "Turn each sample name into a text parameter for MetaPhlAn.",
+            "tool_id": "param_value_from_file",
+            "content_id": "param_value_from_file",
+            "tool_version": "0.1.0",
+            "input_connections": {
+                "input1": {
+                    "id": 4,
+                    "output_name": "list_output_generic"
+                }
+            },
+            "outputs": [
+                {
+                    "name": "text_param",
+                    "type": "expression.json"
+                }
+            ],
+            "post_job_actions": {
+                "HideDatasetActiontext_param": {
+                    "action_arguments": {},
+                    "action_type": "HideDatasetAction",
+                    "output_name": "text_param"
+                }
+            },
+            "position": {
+                "left": 600,
+                "top": 655
+            },
+            "uuid": "a82b5632-51bd-4ce0-b403-5ecfb9530a4f",
+            "workflow_outputs": [],
+            "tool_state": "{\"input1\": {\"__class__\": \"ConnectedValue\"}, \"param_type\": \"text\", \"remove_newlines\": true, \"__page__\": 0, \"__rerun_remap_job_id__\": null}"
+        },
+        "6": {
             "annotation": "Estimate the relative abundance of clades with MetaPhlAn marker genes.",
             "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/metaphlan/metaphlan/4.2.6+galaxy1",
             "errors": null,
-            "id": 3,
+            "id": 6,
             "input_connections": {
                 "inputs|db|cached_db": {
                     "id": 1,
@@ -142,6 +271,10 @@
                 "inputs|in|raw_in|in": {
                     "id": 0,
                     "output_name": "output"
+                },
+                "out|sample_id": {
+                    "id": 5,
+                    "output_name": "text_param"
                 }
             },
             "inputs": [],
@@ -207,7 +340,7 @@
                 "owner": "iuc",
                 "tool_shed": "toolshed.g2.bx.psu.edu"
             },
-            "tool_state": "{\"analysis\": {\"analysis_type\": {\"t\": \"rel_ab\", \"__current_case__\": 0, \"tax_lev\": {\"tax_lev\": \"a\", \"__current_case__\": 0, \"split_levels\": false}}, \"min_alignment_len\": null, \"organism_profiling\": null, \"stat\": \"tavg_g\", \"stat_q\": \"0.1\", \"perc_nonzero\": \"0.33\", \"ignore_markers\": null, \"avoid_disqm\": true}, \"inputs\": {\"in\": {\"selector\": \"raw\", \"__current_case__\": 0, \"raw_in\": {\"selector\": \"paired_collection\", \"__current_case__\": 2, \"in\": {\"__class__\": \"ConnectedValue\"}}, \"read_min_len\": \"70\", \"mapping\": {\"bt2_ps\": \"very-sensitive\", \"min_mapq_val\": \"5\"}}, \"db\": {\"db_selector\": \"cached\", \"__current_case__\": 0, \"cached_db\": {\"__class__\": \"ConnectedValue\"}, \"viral_analysis\": {\"profile_vsc\": \"\", \"__current_case__\": 1}}}, \"out\": {\"sample_id_key\": \"SampleID\", \"sample_id\": \"Metaphlan_Analysis\", \"use_group_representative\": false, \"CAMI_format_output\": false, \"skip_unclassified_estimation\": false, \"biom_format_output\": false, \"krona_output\": true}, \"subsample\": {\"selector\": \"no\", \"__current_case__\": 0}, \"test\": \"false\", \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_state": "{\"analysis\": {\"analysis_type\": {\"t\": \"rel_ab\", \"__current_case__\": 0, \"tax_lev\": {\"tax_lev\": \"a\", \"__current_case__\": 0, \"split_levels\": false}}, \"min_alignment_len\": null, \"organism_profiling\": null, \"stat\": \"tavg_g\", \"stat_q\": \"0.1\", \"perc_nonzero\": \"0.33\", \"ignore_markers\": null, \"avoid_disqm\": true}, \"inputs\": {\"in\": {\"selector\": \"raw\", \"__current_case__\": 0, \"raw_in\": {\"selector\": \"paired_collection\", \"__current_case__\": 2, \"in\": {\"__class__\": \"ConnectedValue\"}}, \"read_min_len\": \"70\", \"mapping\": {\"bt2_ps\": \"very-sensitive\", \"min_mapq_val\": \"5\"}}, \"db\": {\"db_selector\": \"cached\", \"__current_case__\": 0, \"cached_db\": {\"__class__\": \"ConnectedValue\"}, \"viral_analysis\": {\"profile_vsc\": \"\", \"__current_case__\": 1}}}, \"out\": {\"sample_id_key\": \"SampleID\", \"sample_id\": {\"__class__\": \"ConnectedValue\"}, \"use_group_representative\": false, \"CAMI_format_output\": false, \"skip_unclassified_estimation\": false, \"biom_format_output\": false, \"krona_output\": true}, \"subsample\": {\"selector\": \"no\", \"__current_case__\": 0}, \"test\": \"false\", \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
             "tool_uuid": null,
             "tool_version": "4.2.6+galaxy1",
             "type": "tool",
@@ -221,14 +354,14 @@
                 }
             ]
         },
-        "4": {
+        "7": {
             "annotation": "Interactive Krona chart of the MetaPhlAn results of all samples.",
             "content_id": "toolshed.g2.bx.psu.edu/repos/crs4/taxonomy_krona_chart/taxonomy_krona_chart/2.7.1+galaxy1",
             "errors": null,
-            "id": 4,
+            "id": 7,
             "input_connections": {
                 "type_of_data|input": {
-                    "id": 3,
+                    "id": 6,
                     "output_name": "krona_output_file"
                 }
             },
@@ -287,14 +420,14 @@
                 }
             ]
         },
-        "5": {
+        "8": {
             "annotation": "Keep species rows and the unclassified fraction, so that taxpasta does not count the cumulative higher ranks or the SGB rows.",
             "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
             "errors": null,
-            "id": 5,
+            "id": 8,
             "input_connections": {
                 "infile": {
-                    "id": 3,
+                    "id": 6,
                     "output_name": "output_file"
                 }
             },
@@ -333,14 +466,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "6": {
+        "9": {
             "annotation": "Nest every sample in its own list, so that taxpasta runs once per sample.",
             "content_id": "__APPLY_RULES__",
             "errors": null,
-            "id": 6,
+            "id": 9,
             "input_connections": {
                 "input": {
-                    "id": 5,
+                    "id": 8,
                     "output_name": "outfile"
                 }
             },
@@ -373,14 +506,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "7": {
+        "10": {
             "annotation": "Convert each MetaPhlAn profile to NCBI taxonomy identifiers with names, ranks and lineages.",
             "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/taxpasta/taxpasta/0.7.0+galaxy0",
             "errors": null,
-            "id": 7,
+            "id": 10,
             "input_connections": {
                 "infile": {
-                    "id": 6,
+                    "id": 9,
                     "output_name": "output"
                 },
                 "taxonomy": {
@@ -423,14 +556,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "8": {
+        "11": {
             "annotation": "Join the standardised MetaPhlAn tables of all samples, adding the sample name to every line.",
             "content_id": "toolshed.g2.bx.psu.edu/repos/nml/collapse_collections/collapse_dataset/5.1.0",
             "errors": null,
-            "id": 8,
+            "id": 11,
             "input_connections": {
                 "input_list": {
-                    "id": 7,
+                    "id": 10,
                     "output_name": "tabular_output"
                 }
             },
@@ -469,14 +602,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "9": {
+        "12": {
             "annotation": "Keep a single header line in the standardised MetaPhlAn table.",
             "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
             "errors": null,
-            "id": 9,
+            "id": 12,
             "input_connections": {
                 "infile": {
-                    "id": 8,
+                    "id": 11,
                     "output_name": "output"
                 }
             },
@@ -530,13 +663,13 @@
                 }
             ]
         },
-        "10": {
+        "13": {
             "annotation": "The MetaPhlAn outputs that the MultiQC MetaPhlAn module reads (same datasets, no job is run).",
             "content_id": "__FILTER_FAILED_DATASETS__",
             "errors": null,
             "input_connections": {
                 "input": {
-                    "id": 3,
+                    "id": 6,
                     "output_name": "output_file"
                 }
             },
@@ -583,16 +716,16 @@
                     "uuid": "213c4519-8fc2-4f6b-99b0-679c225b5306"
                 }
             ],
-            "id": 10
+            "id": 13
         },
-        "11": {
+        "14": {
             "annotation": "Percentages of the 10 most abundant MetaPhlAn species per sample, as MultiQC custom content (bar chart).",
             "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
             "errors": null,
-            "id": 11,
+            "id": 14,
             "input_connections": {
                 "infile": {
-                    "id": 9,
+                    "id": 12,
                     "output_name": "outfile"
                 }
             },

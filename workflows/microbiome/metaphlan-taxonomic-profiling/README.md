@@ -19,6 +19,12 @@ Database inputs offer the databases installed on the Galaxy server.
 3. Only the species rows (and the unclassified fraction) are kept: MetaPhlAn reports a cumulative abundance for every rank, so passing all rows would count the same reads several times, and SGB rows have no NCBI identifier.
 4. **taxpasta** standardises each profile with the NCBI taxonomy (taxon name, rank and lineages); the samples are joined into one table with a `sample` column.
 
+## Comparison with similar workflows
+
+- **Metagenomic Taxonomic Community Profiling** (`microbiome/metagenomic-taxonomy-profiling`, [iwc#1063](https://github.com/galaxyproject/iwc/pull/1063)): runs this subworkflow together with the other profilers (Kraken2 and Bracken, MetaPhlAn, Sylph, mOTUs, Kaiju) on the same reads and combines their results into one standardised table, abundance tables and one MultiQC report. Use it to compare profilers; use this workflow if you only need MetaPhlAn.
+- **Kraken2 and Bracken Taxonomic Profiling**, **Sylph Taxonomic Profiling**, **mOTUs Taxonomic Profiling**, **Kaiju Taxonomic Profiling**: the other standalone profiler workflows have the same kinds of outputs and tags (see below), so their results can be compared and combined.
+- **Taxonomy Profiling and Visualisation with Krona** (`microbiome/pathogen-identification/taxonomy-profiling-and-visualization-with-krona`): profiles pre-processed Nanopore reads with Kraken2 (k-mer matching against a reference database), as part of the PathoGFAIR pathogen detection workflows. MetaPhlAn instead uses clade-specific marker genes, which makes it fast and precise for well-characterised species, but it misses organisms without markers in the database.
+
 ## Outputs
 
 | Output | Tags |
