@@ -20,6 +20,12 @@ Database inputs offer the databases installed on the Galaxy server.
 4. **taxpasta** standardises each profile with the NCBI taxonomy (taxon name, rank and lineages); the samples are joined into one table with a `sample` column.
 5. **Krona** chart and a table of the 10 most abundant species per sample for a MultiQC bar chart.
 
+## Comparison with similar workflows
+
+- **Metagenomic Taxonomic Community Profiling** (`microbiome/metagenomic-taxonomy-profiling`, [iwc#1063](https://github.com/galaxyproject/iwc/pull/1063)): runs this subworkflow together with the other profilers (Kraken2 and Bracken, MetaPhlAn, Sylph, mOTUs, Kaiju) on the same reads and combines their results into one standardised table, abundance tables and one MultiQC report. Use it to compare profilers; use this workflow if you only need Kaiju.
+- **Kraken2 and Bracken Taxonomic Profiling**, **MetaPhlAn Taxonomic Profiling**, **Sylph Taxonomic Profiling**, **mOTUs Taxonomic Profiling**: the other standalone profiler workflows have the same kinds of outputs and tags (see below), so their results can be compared and combined.
+- **Taxonomy Profiling and Visualisation with Krona** (`microbiome/pathogen-identification/taxonomy-profiling-and-visualization-with-krona`): profiles pre-processed Nanopore reads with Kraken2 (nucleotide k-mer matching), as part of the PathoGFAIR pathogen detection workflows. Kaiju instead matches the translated reads against protein databases, which is more sensitive for divergent organisms, e.g. viruses or novel species.
+
 ## Outputs
 
 | Output | Tags |
