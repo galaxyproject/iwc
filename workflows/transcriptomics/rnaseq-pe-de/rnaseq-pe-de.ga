@@ -1,10 +1,10 @@
 {
     "a_galaxy_workflow": "true",
-    "annotation": "This workflow performs a complete paired-end RNA-seq analysis from a sample sheet of raw FASTQ files to differential expression results: read trimming (fastp), alignment (STAR), gene quantification (STAR or featureCounts), coverage tracks, optional FPKM (Cufflinks/StringTie) and QC reports (MultiQC), followed by DESeq2 differential expression with a custom design formula built from the sample sheet columns (reporting one level of the primary factor against the reference level), result annotation, filtering, volcano plot and heatmaps.",
+    "annotation": "This workflow performs a complete paired-end RNA-seq analysis from a sample sheet of raw FASTQ files to differential expression results: read trimming (fastp), alignment (STAR), gene quantification (STAR or featureCounts), coverage tracks, optional FPKM (Cufflinks/StringTie) and QC reports (MultiQC), followed by DESeq2 differential expression with a custom design formula built from the sample sheet columns (reporting the target level of the primary factor against the reference level, or a chosen model coefficient such as an interaction term), result annotation, filtering, volcano plot and heatmaps.",
     "comments": [],
     "format-version": "0.1",
     "name": "RNA-Seq Analysis: Paired-End Reads to Differential Expression",
-    "readme": "# RNA-Seq Analysis: Paired-End Reads to Differential Expression\n\nThis workflow runs a complete paired-end RNA-seq analysis, from raw FASTQ files to differential expression results with visualizations. Samples and their experimental design are described once, in a Galaxy sample sheet collection. Blocking factors such as batch can be included through a custom DESeq2 design formula.\n\nThe workflow combines two IWC workflows:\n\n- [RNA-Seq Analysis: Paired-End Read Processing and Quantification](https://iwc.galaxyproject.org/workflow/rnaseq-pe-main/) (`rnaseq-pe`) is *linked*, not copied. The subworkflow step references the published version (v1.8) through its Dockstore TRS URL, and Galaxy fetches it when the workflow is imported. Updating the read processing means bumping that link to a newer `rnaseq-pe` release.\n- [RNA-Seq Differential Expression Analysis from a Sample Sheet with Visualization](https://iwc.galaxyproject.org/workflow/rnaseq-de-sample-sheet-main/) (`rnaseq-de-sample-sheet`) performs the differential expression analysis. It is embedded until it is published, and will then be linked the same way.\n\nImporting this workflow requires Galaxy 26.1 or newer.\n\n## Which workflow should I use?\n\n- Use this workflow to go from paired-end FASTQ files to differential expression results in a single run.\n- Use `rnaseq-pe` (or [`rnaseq-sr`](https://iwc.galaxyproject.org/workflow/rnaseq-sr-main/) for single-end reads) alone to get count tables, coverage tracks and QC without differential expression.\n- Use `rnaseq-de-sample-sheet` (any design) or [`rnaseq-de`](https://iwc.galaxyproject.org/workflow/rnaseq-de-main/) (exactly two conditions) when you already have count tables.\n\n## Inputs dataset\n\n- **Sample sheet of paired-end reads**: A sample sheet collection of paired FASTQ files (fastqsanger or fastqsanger.gz) with these columns:\n  - **Condition** (required): the primary experimental factor, e.g. `control` / `treated`.\n  - **Replicate** (optional): replicate number.\n  - **Batch_1**, **Batch_2**, **Batch_3** (optional): blocking factors, e.g. sequencing batch, that can be added to the design formula.\n- **GTF file of annotation**: A GTF file with gene annotations, compatible with the reference genome. Ideally it should contain `gene_id`, `gene_biotype` and `gene_name` attributes, as these are used both for read counting and for annotating the differential expression results.\n- **GTF with regions to exclude from FPKM normalization with Cufflinks** (optional): For instance a GTF that masks chrM. Only relevant when Cufflinks FPKM computation is enabled.\n\n## Inputs values\n\n- **Reference genome**: The reference genome used for STAR alignment. This field will be adapted to the genomes available for STAR on your Galaxy instance.\n- **DESeq2 design formula**: An R formula starting with `~` built from sample sheet column names, e.g. `~ Condition` for a single factor or `~ Batch_1 + Condition` to account for a batch effect. The **last** variable is the primary factor tested.\n- **Reference level** (optional): The reference level of the primary factor, e.g. `control`. If empty, the first level encountered is used.\n\n  The analysis reports a single contrast: one level of the primary factor (the last variable of the design formula) against the reference level. If the primary factor has more than two levels, the compared level is the first non-reference level encountered in sample sheet order; to compare other levels, reorder the samples or run the workflow again with another reference level.\n\n- **Forward adapter** and **Reverse adapter** (optional): Adapter sequences to trim. By default, fastp overlaps both reads and only uses these sequences if R1 and R2 do not overlap. Typical values are TruSeq (`AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC` / `AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT`) and Nextera (`CTGTCTCTTATACACATCTCCGAGCCCACGAGAC` / `CTGTCTCTTATACACATCTGACGCTGCCGACGA`).\n- **Strandedness**: Library strandedness. For stranded libraries, reverse means that the first read of a pair is complementary to the coding sequence, and forward means it has the same orientation. Used for read counting, stranded coverage and FPKM computation.\n- **Adjusted p-value threshold**: Genes with an adjusted p-value below this threshold are considered differentially expressed. Default: 0.05.\n- **log2 fold change threshold**: Genes with an absolute log2 fold change above this value are selected as significantly differentially expressed. A log2 fold change of 1 corresponds to a 2-fold change. Default: 1.0.\n- **Generate additional QC reports**: Whether to compute additional QC metrics: Falco, Picard MarkDuplicates, read distribution over genomic features, gene body coverage and reads per chromosome.\n- **Use featureCounts for generating count tables**: Whether to use featureCounts instead of STAR to generate count tables.\n- **Compute Cufflinks FPKM**: Whether to compute FPKM values with Cufflinks (can be slow).\n- **Compute StringTie FPKM**: Whether to compute FPKM/TPM values with StringTie.\n\n## Processing\n\n### Sample sheet\n\n- The sample sheet collection is converted to a plain paired collection for processing, and to a table of sample metadata for DESeq2.\n\n### RNA-seq read processing (`rnaseq-pe`)\n\n- Adapters and low quality bases are removed with **fastp**.\n- Reads are mapped with **STAR** using ENCODE parameters. STAR also counts reads per gene and computes strand-specific normalized coverage on uniquely mapped reads.\n- Optionally, **featureCounts** generates the count tables, and **Cufflinks** and/or **StringTie** compute FPKM values.\n- Unstranded and stranded coverage tracks are generated in bigWig format.\n- **MultiQC** aggregates the QC metrics of all tools into a single report.\n\n### Differential expression analysis (`rnaseq-de-sample-sheet`)\n\n- **DESeq2** performs the differential expression analysis with the design formula and the sample sheet metadata, and produces normalized counts and diagnostic plots.\n- The results table is annotated with gene positions, biotypes and gene symbols from the GTF file, and filtered with the adjusted p-value and log2 fold change thresholds.\n- A **volcano plot** and **heatmaps** of log-transformed normalized counts and Z-scores are generated for the significantly differentially expressed genes.\n\n## Outputs\n\n### RNA-seq processing\n\n- **Counts Table**: Read counts per gene and sample (from STAR or featureCounts).\n- **MultiQC HTML report** and **MultiQC stats**: Aggregated quality control report and statistics.\n- **Mapped Reads**: BAM files from STAR.\n- **Unstranded Coverage** and **Stranded Coverage**: Normalized coverage tracks in bigWig format.\n- **Gene Abundance Estimates from StringTie**: FPKM/TPM values (when enabled).\n- **Genes Expression from Cufflinks** and **Transcripts Expression from Cufflinks**: FPKM values (when enabled).\n\n### Differential expression analysis\n\n- **Annotated DESeq2 results table**: Results for all genes, with gene annotations, fold changes and adjusted p-values.\n- **Significantly differentially expressed genes**: Results passing both the adjusted p-value and the log2 fold change thresholds.\n- **DESeq2 Normalized Counts**: Normalized count matrix across all samples.\n- **DESeq2 Plots**: Diagnostic plots including PCA, dispersion estimates and MA plot.\n- **Volcano Plot of DE genes**: Volcano plot highlighting significantly differentially expressed genes.\n- **Heatmap of Z-scores** and **Heatmap of log transformed normalized counts**: Heatmaps of the significantly differentially expressed genes.\n",
+    "readme": "# RNA-Seq Analysis: Paired-End Reads to Differential Expression\n\nThis workflow runs a complete paired-end RNA-seq analysis, from raw FASTQ files to differential expression results with visualizations. Samples and their experimental design are described once, in a Galaxy sample sheet collection. Blocking factors such as batch can be included through a custom DESeq2 design formula.\n\nThe workflow combines two IWC workflows:\n\n- [RNA-Seq Analysis: Paired-End Read Processing and Quantification](https://iwc.galaxyproject.org/workflow/rnaseq-pe-main/) (`rnaseq-pe`) is *linked*, not copied. The subworkflow step references the published version (v1.8) through its Dockstore TRS URL, and Galaxy fetches it when the workflow is imported. Updating the read processing means bumping that link to a newer `rnaseq-pe` release.\n- [RNA-Seq Differential Expression Analysis from a Sample Sheet with Visualization](https://iwc.galaxyproject.org/workflow/rnaseq-de-sample-sheet-main/) (`rnaseq-de-sample-sheet`) performs the differential expression analysis. It is embedded until it is published, and will then be linked the same way.\n\nImporting this workflow requires Galaxy 26.1 or newer.\n\n## Which workflow should I use?\n\n- Use this workflow to go from paired-end FASTQ files to differential expression results in a single run.\n- Use `rnaseq-pe` (or [`rnaseq-sr`](https://iwc.galaxyproject.org/workflow/rnaseq-sr-main/) for single-end reads) alone to get count tables, coverage tracks and QC without differential expression.\n- Use `rnaseq-de-sample-sheet` (any design) or [`rnaseq-de`](https://iwc.galaxyproject.org/workflow/rnaseq-de-main/) (exactly two conditions) when you already have count tables.\n\n## Inputs dataset\n\n- **Sample sheet of paired-end reads**: A sample sheet collection of paired FASTQ files (fastqsanger or fastqsanger.gz) with these columns:\n  - **Condition** (required): the primary experimental factor, e.g. `control` / `treated`.\n  - **Replicate** (optional): replicate number.\n  - **Batch_1**, **Batch_2**, **Batch_3** (optional): blocking factors, e.g. sequencing batch, that can be added to the design formula.\n- **GTF file of annotation**: A GTF file with gene annotations, compatible with the reference genome. Ideally it should contain `gene_id`, `gene_biotype` and `gene_name` attributes, as these are used both for read counting and for annotating the differential expression results.\n- **GTF with regions to exclude from FPKM normalization with Cufflinks** (optional): For instance a GTF that masks chrM. Only relevant when Cufflinks FPKM computation is enabled.\n\n## Inputs values\n\n- **Reference genome**: The reference genome used for STAR alignment. This field will be adapted to the genomes available for STAR on your Galaxy instance.\n- **Strandedness**: Library strandedness. For stranded libraries, reverse means that the first read of a pair is complementary to the coding sequence, and forward means it has the same orientation. Used for read counting, stranded coverage and FPKM computation.\n- **DESeq2 design formula**: An R formula starting with `~` built from sample sheet column names, e.g. `~ Condition` for a single factor or `~ Batch_1 + Condition` to account for a batch effect. The **last** variable is the primary factor used for the reported contrast. Interaction terms (`*` or `:`) can be used, e.g. `~ Batch_1 + Condition + Batch_1:Condition`; set **Model coefficient** to report the interaction itself.\n- **Reference level** (optional): The level of the primary factor used as reference (denominator of the fold change), e.g. `control`. It must be one of the values of the primary factor in the sample sheet. If empty, the level of the first sample of the sample sheet collection is used, so set it explicitly.\n- **Target level** (optional): The level of the primary factor compared against the reference level (numerator of the fold change), e.g. `treated`. Leave it empty when the primary factor has two levels.\n\n  The analysis reports a single contrast: the target level of the primary factor against the reference level. A primary factor with more than two levels needs a target level. With a target level, DESeq2 currently only keeps the samples of the reference and target levels, and a target level combined with other factors in the design formula fails when the primary factor has more than two levels. A fix for both limitations is proposed in [tools-iuc#9166](https://github.com/galaxyproject/tools-iuc/pull/9166).\n\n- **Model coefficient** (optional): Reports a coefficient of the model instead of the target level against the reference level, for example an interaction. Give either the term as written in the design formula (e.g. `Batch_1:Condition`), which works when the term has a single coefficient (both factors have two levels), or the coefficient name; DESeq2 lists the coefficient names in its job output. The target level is not used when a coefficient is given. See the [`rnaseq-de-sample-sheet` README](https://github.com/galaxyproject/iwc/tree/main/workflows/transcriptomics/rnaseq-de-sample-sheet) for how to read the result.\n- **Adjusted p-value threshold**: Genes with an adjusted p-value below this threshold are considered differentially expressed. Default: 0.05.\n- **log2 fold change threshold**: Genes with an absolute log2 fold change above this value are selected as significantly differentially expressed. A log2 fold change of 1 corresponds to a 2-fold change. Default: 1.0.\n- **Forward adapter** and **Reverse adapter** (optional): Adapter sequences to trim. By default, fastp overlaps both reads and only uses these sequences if R1 and R2 do not overlap. Typical values are TruSeq (`AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC` / `AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT`) and Nextera (`CTGTCTCTTATACACATCTCCGAGCCCACGAGAC` / `CTGTCTCTTATACACATCTGACGCTGCCGACGA`).\n- **Use featureCounts for generating count tables**: Whether to use featureCounts instead of STAR to generate count tables.\n- **Generate additional QC reports**: Whether to compute additional QC metrics: Falco, Picard MarkDuplicates, read distribution over genomic features, gene body coverage and reads per chromosome.\n- **Compute StringTie FPKM**: Whether to compute FPKM/TPM values with StringTie.\n- **Compute Cufflinks FPKM**: Whether to compute FPKM values with Cufflinks (can be slow).\n\n## Processing\n\n### Sample sheet\n\n- The sample sheet collection is converted to a plain paired collection for processing, and to a table of sample metadata for DESeq2.\n- The design formula, the reference level and the target level are checked against that table at the start of the run, alongside read processing. The check itself takes seconds, so it fails as soon as its job has run, and names the problem in its error message, if the formula uses a column that is not in the sample sheet (or the column of sample identifiers), if a sample has no value in one of the columns the formula uses, if the primary factor has fewer than two levels, if the reference or target level is not a value of the primary factor, or if the primary factor has more than two levels and no target level is given (the target level checks are skipped when a model coefficient is given). Read processing is not stopped by a failed check, so the count tables can still be used: correct the design and run `rnaseq-de-sample-sheet` on them, or cancel the invocation and start again.\n\n### RNA-seq read processing (`rnaseq-pe`)\n\n- Adapters and low quality bases are removed with **fastp**.\n- Reads are mapped with **STAR** using ENCODE parameters. STAR also counts reads per gene and computes strand-specific normalized coverage on uniquely mapped reads.\n- Optionally, **featureCounts** generates the count tables, and **Cufflinks** and/or **StringTie** compute FPKM values.\n- Unstranded and stranded coverage tracks are generated in bigWig format.\n- **MultiQC** aggregates the QC metrics of all tools into a single report.\n\n### Differential expression analysis (`rnaseq-de-sample-sheet`)\n\n- **DESeq2** performs the differential expression analysis with the design formula and the sample sheet metadata, and produces normalized counts and diagnostic plots.\n- The results table is annotated with gene positions, biotypes and gene symbols from the GTF file, and filtered with the adjusted p-value and log2 fold change thresholds.\n- A **volcano plot** and **heatmaps** of log-transformed normalized counts and Z-scores are generated for the significantly differentially expressed genes.\n\n## Outputs\n\n### RNA-seq processing\n\n- **Counts Table**: Read counts per gene and sample (from STAR or featureCounts).\n- **MultiQC HTML report** and **MultiQC stats**: Aggregated quality control report and statistics.\n- **Mapped Reads**: BAM files from STAR.\n- **Unstranded Coverage** and **Stranded Coverage**: Normalized coverage tracks in bigWig format.\n- **Gene Abundance Estimates from StringTie**: FPKM/TPM values (when enabled).\n- **Genes Expression from Cufflinks** and **Transcripts Expression from Cufflinks**: FPKM values (when enabled).\n\n### Differential expression analysis\n\n- **Sample sheet table**: The sample metadata from the sample sheet, as used by DESeq2.\n- **Annotated DESeq2 results table**: Results for all genes, with gene annotations, fold changes and adjusted p-values.\n- **Significantly differentially expressed genes**: Results passing both the adjusted p-value and the log2 fold change thresholds.\n- **DESeq2 Normalized Counts**: Normalized count matrix across all samples.\n- **DESeq2 Plots**: Diagnostic plots including PCA, dispersion estimates and MA plot.\n- **Volcano Plot of DE genes**: Volcano plot highlighting significantly differentially expressed genes.\n- **Heatmap of Z-scores** and **Heatmap of log transformed normalized counts**: Heatmaps of the significantly differentially expressed genes.\n\nThe differential expression datasets in the history are named after these outputs.\n\n## Report\n\nThe workflow report (the *Report* tab of the workflow invocation) shows the sample sheet, a link to the MultiQC report, the table of significantly differentially expressed genes, the volcano plot and the Z-score heatmap on one page, with links to the other differential expression outputs.\n",
     "report": {
         "markdown": "# RNA-seq differential expression report\n\nPaired-end reads were trimmed with fastp, mapped with STAR, counted per gene and tested for differential expression with DESeq2. This report shows the results that are usually looked at first. All other outputs are in the history.\n\n## Samples\n\nThe sample sheet as it was used by DESeq2. The design formula and the reference level are listed under \"Inputs and parameters of this run\" at the end of this report.\n\n```galaxy\nhistory_dataset_as_table(output=\"Sample sheet table\", compact=true, show_column_headers=false)\n```\n\n## Quality control\n\nMultiQC summarises trimming, mapping and counting for every sample.\n\n```galaxy\nhistory_dataset_link(output=\"MultiQC HTML report\", label=\"Open the MultiQC report\")\n```\n\n## Differential expression\n\n### Significantly differentially expressed genes\n\nGenes that pass both the adjusted p-value and the log2 fold change threshold. A positive log2 fold change means higher expression than in the reference level.\n\n```galaxy\nhistory_dataset_as_table(output=\"Significantly differentially expressed genes\", compact=true, show_column_headers=false)\n```\n\n```galaxy\nhistory_dataset_link(output=\"Annotated DESeq2 results table\", label=\"DESeq2 results for all genes\")\n```\n\n### Volcano plot\n\n```galaxy\nhistory_dataset_display(output=\"Volcano Plot of DE genes\")\n```\n\n### Heatmap of the significantly differentially expressed genes\n\nZ-scores of the normalized counts, per gene.\n\n```galaxy\nhistory_dataset_display(output=\"Heatmap of Z-scores\")\n```\n\n### More results\n\n```galaxy\nhistory_dataset_link(output=\"DESeq2 Plots\", label=\"DESeq2 diagnostic plots: PCA / sample distances / dispersion estimates / MA plot\")\n```\n\n```galaxy\nhistory_dataset_link(output=\"Heatmap of log transformed normalized counts\", label=\"Heatmap of log transformed normalized counts\")\n```\n\n```galaxy\nhistory_dataset_link(output=\"DESeq2 Normalized Counts\", label=\"Normalized counts of all genes\")\n```\n\n## About this run\n\n```galaxy\ninvocation_inputs(collapse=\"Inputs and parameters of this run\")\n```\n\n```galaxy\ninvocation_outputs(collapse=\"All outputs\")\n```\n\n```galaxy\nworkflow_display(collapse=\"Workflow steps\")\n```\n"
     },
@@ -118,14 +118,14 @@
             "workflow_outputs": []
         },
         "4": {
-            "annotation": "DESeq2 design formula in R formula syntax, e.g. '~ Condition' or '~ Batch_1 + Condition'. Variable names must match sample sheet column names. The last variable is the primary factor tested.",
+            "annotation": "DESeq2 design formula in R formula syntax, e.g. '~ Condition' or '~ Batch_1 + Condition'. Variable names must match sample sheet column names. The last variable is the primary factor: the result is the contrast between two of its levels. Interaction terms (* or :) are allowed, e.g. '~ Genotype + Treatment + Genotype:Treatment'; set Model coefficient to report the interaction instead of the contrast of the primary factor.",
             "content_id": null,
             "errors": null,
             "id": 4,
             "input_connections": {},
             "inputs": [
                 {
-                    "description": "DESeq2 design formula in R formula syntax, e.g. '~ Condition' or '~ Batch_1 + Condition'. Variable names must match sample sheet column names. The last variable is the primary factor tested.",
+                    "description": "DESeq2 design formula in R formula syntax, e.g. '~ Condition' or '~ Batch_1 + Condition'. Variable names must match sample sheet column names. The last variable is the primary factor: the result is the contrast between two of its levels. Interaction terms (* or :) are allowed, e.g. '~ Genotype + Treatment + Genotype:Treatment'; set Model coefficient to report the interaction instead of the contrast of the primary factor.",
                     "name": "DESeq2 design formula"
                 }
             ],
@@ -145,14 +145,14 @@
             "workflow_outputs": []
         },
         "5": {
-            "annotation": "Reference level of the primary factor (e.g. the control condition). If left empty, the first level encountered is used as reference.",
+            "annotation": "Reference level of the primary factor (e.g. the control condition), the denominator of the fold change. If left empty, the level of the first sample of the sample sheet collection is used, so set it explicitly.",
             "content_id": null,
             "errors": null,
             "id": 5,
             "input_connections": {},
             "inputs": [
                 {
-                    "description": "Reference level of the primary factor (e.g. the control condition). If left empty, the first level encountered is used as reference.",
+                    "description": "Reference level of the primary factor (e.g. the control condition), the denominator of the fold change. If left empty, the level of the first sample of the sample sheet collection is used, so set it explicitly.",
                     "name": "Reference level"
                 }
             ],
@@ -164,7 +164,7 @@
                 "top": 466.14609635648264
             },
             "tool_id": null,
-            "tool_state": "{\"multiple\": false, \"validators\": [{\"type\": \"regex\", \"expression\": \"^[^\\\"\\\\\\\\]*$\", \"message\": \"Reference level must not contain double quotes or backslashes\", \"negate\": false}], \"parameter_type\": \"text\", \"optional\": true}",
+            "tool_state": "{\"multiple\": false, \"validators\": [{\"type\": \"regex\", \"expression\": \"^[^\\\"\\\\\\\\]*$\", \"negate\": false, \"message\": \"Reference level must not contain double quotes or backslashes\"}], \"parameter_type\": \"text\", \"optional\": true, \"default\": \"\"}",
             "tool_version": null,
             "type": "parameter_input",
             "uuid": "1b31d020-d480-4cf5-9c78-eb7c9a6b0f5d",
@@ -172,10 +172,64 @@
             "workflow_outputs": []
         },
         "6": {
-            "annotation": "Adjusted p-value threshold to call genes as differentially expressed. If not set, default 0.05 is used.",
+            "annotation": "Level of the primary factor compared against the reference level (the numerator of the fold change). Required when the primary factor has more than two levels; samples of the other levels are then left out of the analysis. Leave empty for a primary factor with two levels.",
             "content_id": null,
             "errors": null,
             "id": 6,
+            "input_connections": {},
+            "inputs": [
+                {
+                    "description": "Level of the primary factor compared against the reference level (the numerator of the fold change). Required when the primary factor has more than two levels; samples of the other levels are then left out of the analysis. Leave empty for a primary factor with two levels.",
+                    "name": "Target level"
+                }
+            ],
+            "label": "Target level",
+            "name": "Input parameter",
+            "outputs": [],
+            "position": {
+                "left": 78.04091401000659,
+                "top": 556.1460963564826
+            },
+            "tool_id": null,
+            "tool_state": "{\"multiple\": false, \"validators\": [{\"type\": \"regex\", \"expression\": \"^[^\\\"\\\\\\\\]*$\", \"negate\": false, \"message\": \"Target level must not contain double quotes or backslashes\"}], \"parameter_type\": \"text\", \"optional\": true, \"default\": \"\"}",
+            "tool_version": null,
+            "type": "parameter_input",
+            "uuid": "18928a37-7a88-4ee0-ae82-a1073e856671",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "7": {
+            "annotation": "Optional. Leave empty to report the target level against the reference level of the primary factor. To report another coefficient of the model instead, such as an interaction, give the term as written in the design formula (e.g. 'Genotype:Treatment', which works when both factors have two levels) or the coefficient name (e.g. 'Genotypemutant.Treatmenttreated'). DESeq2 lists the coefficient names in its job output. The target level is not used when a coefficient is given.",
+            "content_id": null,
+            "errors": null,
+            "id": 7,
+            "input_connections": {},
+            "inputs": [
+                {
+                    "description": "Optional. Leave empty to report the target level against the reference level of the primary factor. To report another coefficient of the model instead, such as an interaction, give the term as written in the design formula (e.g. 'Genotype:Treatment', which works when both factors have two levels) or the coefficient name (e.g. 'Genotypemutant.Treatmenttreated'). DESeq2 lists the coefficient names in its job output. The target level is not used when a coefficient is given.",
+                    "name": "Model coefficient"
+                }
+            ],
+            "label": "Model coefficient",
+            "name": "Input parameter",
+            "outputs": [],
+            "position": {
+                "left": 78.04091401000659,
+                "top": 646.1460963564826
+            },
+            "tool_id": null,
+            "tool_state": "{\"multiple\": false, \"validators\": [{\"message\": \"Give a term of the design formula such as Genotype:Treatment, or a coefficient name (letters, digits, . and _)\", \"expression\": \"^\\\\s*([a-zA-Z.][a-zA-Z0-9_.]*(\\\\s*:\\\\s*[a-zA-Z.][a-zA-Z0-9_.]*)*)?\\\\s*$\", \"negate\": false, \"type\": \"regex\"}], \"parameter_type\": \"text\", \"optional\": true, \"default\": \"\"}",
+            "tool_version": null,
+            "type": "parameter_input",
+            "uuid": "00614ad2-6895-47b3-b5ae-036f37f41661",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "8": {
+            "annotation": "Adjusted p-value threshold to call genes as differentially expressed. If not set, default 0.05 is used.",
+            "content_id": null,
+            "errors": null,
+            "id": 8,
             "input_connections": {},
             "inputs": [
                 {
@@ -188,7 +242,7 @@
             "outputs": [],
             "position": {
                 "left": 76.83532540065548,
-                "top": 563.5395854155213
+                "top": 743.5395854155213
             },
             "tool_id": null,
             "tool_state": "{\"default\": 0.05, \"validators\": [{\"type\": \"in_range\", \"min\": 0.0, \"max\": 1.0, \"negate\": false}], \"parameter_type\": \"float\", \"optional\": false}",
@@ -198,11 +252,11 @@
             "when": null,
             "workflow_outputs": []
         },
-        "7": {
+        "9": {
             "annotation": "log2 fold change threshold to filter for highly regulated genes. If not set, default 1.0 is used",
             "content_id": null,
             "errors": null,
-            "id": 7,
+            "id": 9,
             "input_connections": {},
             "inputs": [
                 {
@@ -215,7 +269,7 @@
             "outputs": [],
             "position": {
                 "left": 84.94936253081461,
-                "top": 652.4017697872241
+                "top": 832.4017697872241
             },
             "tool_id": null,
             "tool_state": "{\"default\": 1.0, \"validators\": [{\"min\": null, \"max\": null, \"negate\": false, \"type\": \"in_range\"}], \"parameter_type\": \"float\", \"optional\": false}",
@@ -225,11 +279,11 @@
             "when": null,
             "workflow_outputs": []
         },
-        "8": {
+        "10": {
             "annotation": "This is optional. Fastp will use overlapping. If you want to specify, for Nextera use: CTGTCTCTTATACACATCTCCGAGCCCACGAGAC, for TruSeq: GATCGGAAGAGCACACGTCTGAACTCCAGTCAC or AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC",
             "content_id": null,
             "errors": null,
-            "id": 8,
+            "id": 10,
             "input_connections": {},
             "inputs": [
                 {
@@ -242,7 +296,7 @@
             "outputs": [],
             "position": {
                 "left": 86.47738808207275,
-                "top": 720.7288717560915
+                "top": 900.7288717560915
             },
             "tool_id": null,
             "tool_state": "{\"multiple\": false, \"validators\": [], \"restrictOnConnections\": true, \"parameter_type\": \"text\", \"optional\": true}",
@@ -252,11 +306,11 @@
             "when": null,
             "workflow_outputs": []
         },
-        "9": {
+        "11": {
             "annotation": "This is optional. Fastp will use overlapping. If you want to specify, for Nextera use: CTGTCTCTTATACACATCTGACGCTGCCGACGA, for TruSeq: GATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT or AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT",
             "content_id": null,
             "errors": null,
-            "id": 9,
+            "id": 11,
             "input_connections": {},
             "inputs": [
                 {
@@ -269,7 +323,7 @@
             "outputs": [],
             "position": {
                 "left": 88.03546396154495,
-                "top": 812.3460993717633
+                "top": 992.3460993717633
             },
             "tool_id": null,
             "tool_state": "{\"multiple\": false, \"validators\": [], \"restrictOnConnections\": true, \"parameter_type\": \"text\", \"optional\": true}",
@@ -279,11 +333,11 @@
             "when": null,
             "workflow_outputs": []
         },
-        "10": {
+        "12": {
             "annotation": "Use featureCounts tool instead of RNA STAR for generating count tables.",
             "content_id": null,
             "errors": null,
-            "id": 10,
+            "id": 12,
             "input_connections": {},
             "inputs": [
                 {
@@ -296,7 +350,7 @@
             "outputs": [],
             "position": {
                 "left": 90.6191194194125,
-                "top": 894.1664154132432
+                "top": 1074.1664154132432
             },
             "tool_id": null,
             "tool_state": "{\"validators\": [], \"parameter_type\": \"boolean\", \"optional\": false}",
@@ -306,11 +360,11 @@
             "when": null,
             "workflow_outputs": []
         },
-        "11": {
+        "13": {
             "annotation": "Whether to compute additional QC like Falco, gene body coverage, read distribution and duplication rates.",
             "content_id": null,
             "errors": null,
-            "id": 11,
+            "id": 13,
             "input_connections": {},
             "inputs": [
                 {
@@ -323,7 +377,7 @@
             "outputs": [],
             "position": {
                 "left": 98.97008320448329,
-                "top": 982.4090920857568
+                "top": 1162.4090920857568
             },
             "tool_id": null,
             "tool_state": "{\"validators\": [], \"parameter_type\": \"boolean\", \"optional\": false}",
@@ -333,11 +387,11 @@
             "when": null,
             "workflow_outputs": []
         },
-        "12": {
+        "14": {
             "annotation": "Whether FPKM values should be computed with StringTie",
             "content_id": null,
             "errors": null,
-            "id": 12,
+            "id": 14,
             "input_connections": {},
             "inputs": [
                 {
@@ -350,7 +404,7 @@
             "outputs": [],
             "position": {
                 "left": 110.73714139018738,
-                "top": 1097.1224637519258
+                "top": 1277.1224637519258
             },
             "tool_id": null,
             "tool_state": "{\"validators\": [], \"parameter_type\": \"boolean\", \"optional\": false}",
@@ -360,11 +414,11 @@
             "when": null,
             "workflow_outputs": []
         },
-        "13": {
+        "15": {
             "annotation": "Whether FPKM values should be computed with Cufflinks",
             "content_id": null,
             "errors": null,
-            "id": 13,
+            "id": 15,
             "input_connections": {},
             "inputs": [
                 {
@@ -377,7 +431,7 @@
             "outputs": [],
             "position": {
                 "left": 123.7803293721761,
-                "top": 1186.640933836453
+                "top": 1366.640933836453
             },
             "tool_id": null,
             "tool_state": "{\"validators\": [], \"parameter_type\": \"boolean\", \"optional\": false}",
@@ -387,11 +441,11 @@
             "when": null,
             "workflow_outputs": []
         },
-        "14": {
+        "16": {
             "annotation": "It could be a GTF with for example one entry for the chrM forward and one entry for the chrM reverse",
             "content_id": null,
             "errors": null,
-            "id": 14,
+            "id": 16,
             "input_connections": {},
             "inputs": [
                 {
@@ -404,7 +458,7 @@
             "outputs": [],
             "position": {
                 "left": 138.9887107788425,
-                "top": 1282.5602359586667
+                "top": 1462.5602359586667
             },
             "tool_id": null,
             "tool_state": "{\"optional\": true, \"tag\": null}",
@@ -414,11 +468,11 @@
             "when": null,
             "workflow_outputs": []
         },
-        "15": {
+        "17": {
             "annotation": "",
             "content_id": "__CONVERT_SAMPLE_SHEET__",
             "errors": null,
-            "id": 15,
+            "id": 17,
             "input_connections": {
                 "input": {
                     "id": 0,
@@ -448,11 +502,11 @@
             "when": null,
             "workflow_outputs": []
         },
-        "16": {
+        "18": {
             "annotation": "",
             "content_id": "__SAMPLE_SHEET_TO_TABULAR__",
             "errors": null,
-            "id": 16,
+            "id": 18,
             "input_connections": {
                 "input": {
                     "id": 0,
@@ -470,7 +524,7 @@
             ],
             "position": {
                 "left": 650,
-                "top": 1000
+                "top": 1400
             },
             "post_job_actions": {},
             "tool_id": "__SAMPLE_SHEET_TO_TABULAR__",
@@ -482,27 +536,27 @@
             "when": null,
             "workflow_outputs": []
         },
-        "17": {
+        "19": {
             "annotation": "IWC rnaseq-pe workflow, linked by its Dockstore TRS version",
-            "id": 17,
+            "id": 19,
             "input_connections": {
                 "Collection paired FASTQ files": {
-                    "id": 15,
+                    "id": 17,
                     "input_subworkflow_step_id": 0,
                     "output_name": "output"
                 },
                 "Compute Cufflinks FPKM": {
-                    "id": 13,
+                    "id": 15,
                     "input_subworkflow_step_id": 8,
                     "output_name": "output"
                 },
                 "Compute StringTie FPKM": {
-                    "id": 12,
+                    "id": 14,
                     "input_subworkflow_step_id": 10,
                     "output_name": "output"
                 },
                 "Forward adapter": {
-                    "id": 8,
+                    "id": 10,
                     "input_subworkflow_step_id": 1,
                     "output_name": "output"
                 },
@@ -512,12 +566,12 @@
                     "output_name": "output"
                 },
                 "GTF with regions to exclude from FPKM normalization with Cufflinks": {
-                    "id": 14,
+                    "id": 16,
                     "input_subworkflow_step_id": 9,
                     "output_name": "output"
                 },
                 "Generate additional QC reports": {
-                    "id": 11,
+                    "id": 13,
                     "input_subworkflow_step_id": 3,
                     "output_name": "output"
                 },
@@ -527,7 +581,7 @@
                     "output_name": "output"
                 },
                 "Reverse adapter": {
-                    "id": 9,
+                    "id": 11,
                     "input_subworkflow_step_id": 2,
                     "output_name": "output"
                 },
@@ -537,7 +591,7 @@
                     "output_name": "output"
                 },
                 "Use featureCounts for generating count tables": {
-                    "id": 10,
+                    "id": 12,
                     "input_subworkflow_step_id": 7,
                     "output_name": "output"
                 }
@@ -604,17 +658,17 @@
             "content_source": "trs_url",
             "content_id": "https://dockstore.org/api/ga4gh/trs/v2/tools/#workflow/github.com/iwc-workflows/rnaseq-pe/main/versions/v1.8"
         },
-        "18": {
+        "20": {
             "annotation": "IWC rnaseq-de-sample-sheet workflow",
-            "id": 18,
+            "id": 20,
             "input_connections": {
                 "Count tables": {
-                    "id": 17,
+                    "id": 19,
                     "input_subworkflow_step_id": 0,
                     "output_name": "Counts Table"
                 },
                 "Sample sheet": {
-                    "id": 23,
+                    "id": 25,
                     "input_subworkflow_step_id": 1,
                     "output_name": "outfile"
                 },
@@ -629,8 +683,8 @@
                     "output_name": "output"
                 },
                 "Count tables have header": {
-                    "id": 10,
-                    "input_subworkflow_step_id": 8,
+                    "id": 12,
+                    "input_subworkflow_step_id": 9,
                     "output_name": "output"
                 },
                 "Gene annotation": {
@@ -639,13 +693,23 @@
                     "output_name": "output"
                 },
                 "Adjusted p-value threshold": {
-                    "id": 6,
-                    "input_subworkflow_step_id": 6,
+                    "id": 8,
+                    "input_subworkflow_step_id": 7,
                     "output_name": "output"
                 },
                 "log2 fold change threshold": {
+                    "id": 9,
+                    "input_subworkflow_step_id": 8,
+                    "output_name": "output"
+                },
+                "Target level": {
+                    "id": 6,
+                    "input_subworkflow_step_id": 5,
+                    "output_name": "output"
+                },
+                "Model coefficient": {
                     "id": 7,
-                    "input_subworkflow_step_id": 7,
+                    "input_subworkflow_step_id": 26,
                     "output_name": "output"
                 }
             },
@@ -659,7 +723,7 @@
             },
             "subworkflow": {
                 "a_galaxy_workflow": "true",
-                "annotation": "This workflow performs differential expression analysis with DESeq2 on a collection of per-sample count tables, using a sample sheet and a custom design formula to support multi-factor designs (e.g. batch effects). It reports the contrast between one level of the primary factor and the reference level. It annotates the DESeq2 results with gene information from a GTF, filters significantly differentially expressed genes by adjusted p-value and log2 fold change thresholds, and generates a volcano plot, DESeq2 diagnostic plots and heatmaps of normalized counts and Z-scores.",
+                "annotation": "This workflow performs differential expression analysis with DESeq2 on a collection of per-sample count tables, using a sample sheet and a custom design formula to support multi-factor designs (e.g. batch effects). It reports a single contrast of the primary factor: the target level (or, for a factor with two levels, the other level) against the reference level, or a chosen coefficient of the model such as an interaction term. It annotates the DESeq2 results with gene information from a GTF, filters significantly differentially expressed genes by adjusted p-value and log2 fold change thresholds, and generates a volcano plot, DESeq2 diagnostic plots and heatmaps of normalized counts and Z-scores.",
                 "comments": [],
                 "creator": [
                     {
@@ -689,7 +753,7 @@
                 "license": "MIT",
                 "name": "RNA-Seq Differential Expression Analysis from a Sample Sheet with Visualization",
                 "report": {
-                    "markdown": "# Differential expression report\n\nThe count tables were tested for differential expression with DESeq2. This report shows the results that are usually looked at first. All other outputs are in the history.\n\n## Samples\n\nThe sample sheet as it was used by DESeq2. The design formula and the reference level are listed under \"Inputs and parameters of this run\" at the end of this report.\n\n```galaxy\nhistory_dataset_as_table(input=\"Sample sheet\", compact=true, show_column_headers=false)\n```\n\n## Differential expression\n\n### Significantly differentially expressed genes\n\nGenes that pass both the adjusted p-value and the log2 fold change threshold. A positive log2 fold change means higher expression than in the reference level.\n\n```galaxy\nhistory_dataset_as_table(output=\"Significantly differentially expressed genes\", compact=true, show_column_headers=false)\n```\n\n```galaxy\nhistory_dataset_link(output=\"Annotated DESeq2 results table\", label=\"DESeq2 results for all genes\")\n```\n\n### Volcano plot\n\n```galaxy\nhistory_dataset_display(output=\"Volcano Plot of DE genes\")\n```\n\n### Heatmap of the significantly differentially expressed genes\n\nZ-scores of the normalized counts, per gene.\n\n```galaxy\nhistory_dataset_display(output=\"Heatmap of Z-scores\")\n```\n\n### More results\n\n```galaxy\nhistory_dataset_link(output=\"DESeq2 Plots\", label=\"DESeq2 diagnostic plots: PCA / sample distances / dispersion estimates / MA plot\")\n```\n\n```galaxy\nhistory_dataset_link(output=\"Heatmap of log transformed normalized counts\", label=\"Heatmap of log transformed normalized counts\")\n```\n\n```galaxy\nhistory_dataset_link(output=\"DESeq2 Normalized Counts\", label=\"Normalized counts of all genes\")\n```\n\n## About this run\n\n```galaxy\ninvocation_inputs(collapse=\"Inputs and parameters of this run\")\n```\n\n```galaxy\ninvocation_outputs(collapse=\"All outputs\")\n```\n\n```galaxy\nworkflow_display(collapse=\"Workflow steps\")\n```\n"
+                    "markdown": "# Differential expression report\n\nThe count tables were tested for differential expression with DESeq2. This report shows the results that are usually looked at first. All other outputs are in the history.\n\n## Samples\n\nThe sample sheet as it was used by DESeq2. The design formula, the reference level and the target level are listed under \"Inputs and parameters of this run\" at the end of this report.\n\n```galaxy\nhistory_dataset_as_table(input=\"Sample sheet\", compact=true, show_column_headers=false)\n```\n\n## Differential expression\n\n### Significantly differentially expressed genes\n\nGenes that pass both the adjusted p-value and the log2 fold change threshold. A positive log2 fold change means higher expression than in the reference level.\n\n```galaxy\nhistory_dataset_as_table(output=\"Significantly differentially expressed genes\", compact=true, show_column_headers=false)\n```\n\n```galaxy\nhistory_dataset_link(output=\"Annotated DESeq2 results table\", label=\"DESeq2 results for all genes\")\n```\n\n### Volcano plot\n\n```galaxy\nhistory_dataset_display(output=\"Volcano Plot of DE genes\")\n```\n\n### Heatmap of the significantly differentially expressed genes\n\nZ-scores of the normalized counts, per gene.\n\n```galaxy\nhistory_dataset_display(output=\"Heatmap of Z-scores\")\n```\n\n### More results\n\n```galaxy\nhistory_dataset_link(output=\"DESeq2 Plots\", label=\"DESeq2 diagnostic plots: PCA / sample distances / dispersion estimates / MA plot\")\n```\n\n```galaxy\nhistory_dataset_link(output=\"Heatmap of log transformed normalized counts\", label=\"Heatmap of log transformed normalized counts\")\n```\n\n```galaxy\nhistory_dataset_link(output=\"DESeq2 Normalized Counts\", label=\"Normalized counts of all genes\")\n```\n\n## About this run\n\n```galaxy\ninvocation_inputs(collapse=\"Inputs and parameters of this run\")\n```\n\n```galaxy\ninvocation_outputs(collapse=\"All outputs\")\n```\n\n```galaxy\nworkflow_display(collapse=\"Workflow steps\")\n```\n"
                 },
                 "steps": {
                     "0": {
@@ -766,7 +830,7 @@
                             "top": 456.2691910956221
                         },
                         "tool_id": null,
-                        "tool_state": "{\"optional\": false, \"tag\": null}",
+                        "tool_state": "{\"optional\": false, \"format\": [\"gtf\"], \"tag\": null}",
                         "tool_version": null,
                         "type": "data_input",
                         "uuid": "5e42ffb0-36bd-4ec6-b667-f1eb9bfa73ec",
@@ -774,14 +838,14 @@
                         "workflow_outputs": []
                     },
                     "3": {
-                        "annotation": "DESeq2 design formula in R formula syntax, e.g. '~ Condition' or '~ Batch_1 + Condition'. Variable names must match sample sheet column names. The last variable is the primary factor tested.",
+                        "annotation": "DESeq2 design formula in R formula syntax, e.g. '~ Condition' or '~ Batch_1 + Condition'. Variable names must match sample sheet column names. The last variable is the primary factor: the result is the contrast between two of its levels. Interaction terms (* or :) are allowed, e.g. '~ Genotype + Treatment + Genotype:Treatment'; set Model coefficient to report the interaction instead of the contrast of the primary factor.",
                         "content_id": null,
                         "errors": null,
                         "id": 3,
                         "input_connections": {},
                         "inputs": [
                             {
-                                "description": "DESeq2 design formula in R formula syntax, e.g. '~ Condition' or '~ Batch_1 + Condition'. Variable names must match sample sheet column names. The last variable is the primary factor tested.",
+                                "description": "DESeq2 design formula in R formula syntax, e.g. '~ Condition' or '~ Batch_1 + Condition'. Variable names must match sample sheet column names. The last variable is the primary factor: the result is the contrast between two of its levels. Interaction terms (* or :) are allowed, e.g. '~ Genotype + Treatment + Genotype:Treatment'; set Model coefficient to report the interaction instead of the contrast of the primary factor.",
                                 "name": "DESeq2 design formula"
                             }
                         ],
@@ -801,14 +865,14 @@
                         "workflow_outputs": []
                     },
                     "4": {
-                        "annotation": "Reference level of the primary factor (e.g. the control condition). If left empty, the first level encountered is used as reference.",
+                        "annotation": "Reference level of the primary factor (e.g. the control condition), the denominator of the fold change. If left empty, the level of the first element of the count table collection is used, so set it explicitly.",
                         "content_id": null,
                         "errors": null,
                         "id": 4,
                         "input_connections": {},
                         "inputs": [
                             {
-                                "description": "Reference level of the primary factor (e.g. the control condition). If left empty, the first level encountered is used as reference.",
+                                "description": "Reference level of the primary factor (e.g. the control condition), the denominator of the fold change. If left empty, the level of the first element of the count table collection is used, so set it explicitly.",
                                 "name": "Reference level"
                             }
                         ],
@@ -828,10 +892,37 @@
                         "workflow_outputs": []
                     },
                     "5": {
+                        "annotation": "Level of the primary factor compared against the reference level (the numerator of the fold change). Required when the primary factor has more than two levels; samples of the other levels are then left out of the analysis. Leave empty for a primary factor with two levels.",
+                        "content_id": null,
+                        "errors": null,
+                        "id": 5,
+                        "input_connections": {},
+                        "inputs": [
+                            {
+                                "description": "Level of the primary factor compared against the reference level (the numerator of the fold change). Required when the primary factor has more than two levels; samples of the other levels are then left out of the analysis. Leave empty for a primary factor with two levels.",
+                                "name": "Target level"
+                            }
+                        ],
+                        "label": "Target level",
+                        "name": "Input parameter",
+                        "outputs": [],
+                        "position": {
+                            "left": 140.4753923836675,
+                            "top": 744.1854140036991
+                        },
+                        "tool_id": null,
+                        "tool_state": "{\"multiple\": false, \"validators\": [], \"parameter_type\": \"text\", \"optional\": true}",
+                        "tool_version": null,
+                        "type": "parameter_input",
+                        "uuid": "ad344b0a-007c-47e0-b6d0-1275474f4b06",
+                        "when": null,
+                        "workflow_outputs": []
+                    },
+                    "6": {
                         "annotation": "",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_text_file_with_recurring_lines/9.11+galaxy0",
                         "errors": null,
-                        "id": 5,
+                        "id": 6,
                         "input_connections": {},
                         "inputs": [],
                         "label": null,
@@ -868,11 +959,11 @@
                         "when": null,
                         "workflow_outputs": []
                     },
-                    "6": {
+                    "7": {
                         "annotation": "Adjusted p-value threshold to call genes as differentially expressed, used for filtering and in the DESeq2 diagnostic plots. If not set, default 0.05 is used.",
                         "content_id": null,
                         "errors": null,
-                        "id": 6,
+                        "id": 7,
                         "input_connections": {},
                         "inputs": [
                             {
@@ -885,7 +976,7 @@
                         "outputs": [],
                         "position": {
                             "left": 153.82812224613164,
-                            "top": 809.5486767979796
+                            "top": 881.5486767979796
                         },
                         "tool_id": null,
                         "tool_state": "{\"default\": 0.05, \"validators\": [{\"min\": 0.0, \"max\": 1.0, \"negate\": false, \"type\": \"in_range\"}], \"parameter_type\": \"float\", \"optional\": false}",
@@ -895,11 +986,11 @@
                         "when": null,
                         "workflow_outputs": []
                     },
-                    "7": {
+                    "8": {
                         "annotation": "log2 fold change threshold to filter for highly regulated genes. If not set, default 1.0 is used.",
                         "content_id": null,
                         "errors": null,
-                        "id": 7,
+                        "id": 8,
                         "input_connections": {},
                         "inputs": [
                             {
@@ -922,11 +1013,11 @@
                         "when": null,
                         "workflow_outputs": []
                     },
-                    "8": {
+                    "9": {
                         "annotation": "Usually, count files generated from featureCounts tool have a header line whereas count files from RNA-STAR do not have.",
                         "content_id": null,
                         "errors": null,
-                        "id": 8,
+                        "id": 9,
                         "input_connections": {},
                         "inputs": [
                             {
@@ -949,14 +1040,14 @@
                         "when": null,
                         "workflow_outputs": []
                     },
-                    "9": {
+                    "10": {
                         "annotation": "",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_sed_tool/9.11+galaxy0",
                         "errors": null,
-                        "id": 9,
+                        "id": 10,
                         "input_connections": {
                             "infile": {
-                                "id": 5,
+                                "id": 6,
                                 "output_name": "outfile"
                             }
                         },
@@ -1002,22 +1093,26 @@
                         "when": null,
                         "workflow_outputs": []
                     },
-                    "10": {
+                    "11": {
                         "annotation": "",
-                        "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2/2.11.40.8+galaxy6",
+                        "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2/2.11.40.8+galaxy7",
                         "errors": null,
-                        "id": 10,
+                        "id": 11,
                         "input_connections": {
                             "header": {
-                                "id": 8,
+                                "id": 9,
                                 "output_name": "output"
                             },
                             "output_options|alpha_ma": {
-                                "id": 6,
+                                "id": 7,
                                 "output_name": "output"
                             },
                             "select_data|countsFile": {
                                 "id": 0,
+                                "output_name": "output"
+                            },
+                            "select_data|design_formula_mode|coefficient": {
+                                "id": 26,
                                 "output_name": "output"
                             },
                             "select_data|design_formula_mode|design_formula": {
@@ -1026,6 +1121,10 @@
                             },
                             "select_data|design_formula_mode|reference_level": {
                                 "id": 4,
+                                "output_name": "output"
+                            },
+                            "select_data|design_formula_mode|target_level": {
+                                "id": 5,
                                 "output_name": "output"
                             },
                             "select_data|sample_sheet": {
@@ -1088,16 +1187,16 @@
                                 "output_name": "plots"
                             }
                         },
-                        "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2/2.11.40.8+galaxy6",
+                        "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2/2.11.40.8+galaxy7",
                         "tool_shed_repository": {
-                            "changeset_revision": "eaeb33f475e9",
+                            "changeset_revision": "095a01a4dd52",
                             "name": "deseq2",
                             "owner": "iuc",
                             "tool_shed": "toolshed.g2.bx.psu.edu"
                         },
-                        "tool_state": "{\"advanced_options\": {\"esf_cond\": {\"esf\": \"\", \"__current_case__\": 0}, \"fit_type\": \"1\", \"outlier_replace_off\": false, \"outlier_filter_off\": false, \"auto_mean_filter_off\": false, \"prefilter_conditional\": {\"prefilter\": \"\", \"__current_case__\": 1}, \"use_beta_priors\": false, \"lfc_shrinkage_type\": \"none\"}, \"batch_factors\": null, \"header\": {\"__class__\": \"ConnectedValue\"}, \"output_options\": {\"output_selector\": [\"pdf\", \"normCounts\"], \"alpha_ma\": {\"__class__\": \"ConnectedValue\"}}, \"select_data\": {\"how\": \"sample_sheet_contrasts\", \"__current_case__\": 2, \"countsFile\": {\"__class__\": \"ConnectedValue\"}, \"sample_sheet\": {\"__class__\": \"ConnectedValue\"}, \"design_formula_mode\": {\"mode\": \"custom\", \"__current_case__\": 1, \"design_formula\": {\"__class__\": \"ConnectedValue\"}, \"reference_level\": {\"__class__\": \"ConnectedValue\"}, \"target_level\": null}}, \"tximport\": {\"tximport_selector\": \"count\", \"__current_case__\": 1}, \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+                        "tool_state": "{\"advanced_options\": {\"esf_cond\": {\"esf\": \"\", \"__current_case__\": 0}, \"fit_type\": \"1\", \"outlier_replace_off\": false, \"outlier_filter_off\": false, \"auto_mean_filter_off\": false, \"prefilter_conditional\": {\"prefilter\": \"\", \"__current_case__\": 1}, \"use_beta_priors\": false, \"lfc_shrinkage_type\": \"none\"}, \"batch_factors\": null, \"header\": {\"__class__\": \"ConnectedValue\"}, \"output_options\": {\"output_selector\": [\"pdf\", \"normCounts\"], \"alpha_ma\": {\"__class__\": \"ConnectedValue\"}}, \"select_data\": {\"how\": \"sample_sheet_contrasts\", \"__current_case__\": 2, \"countsFile\": {\"__class__\": \"ConnectedValue\"}, \"sample_sheet\": {\"__class__\": \"ConnectedValue\"}, \"design_formula_mode\": {\"mode\": \"custom\", \"__current_case__\": 1, \"design_formula\": {\"__class__\": \"ConnectedValue\"}, \"reference_level\": {\"__class__\": \"ConnectedValue\"}, \"target_level\": {\"__class__\": \"ConnectedValue\"}, \"coefficient\": {\"__class__\": \"ConnectedValue\"}}}, \"tximport\": {\"tximport_selector\": \"count\", \"__current_case__\": 1}, \"__page__\": null, \"__rerun_remap_job_id__\": null}",
                         "tool_uuid": null,
-                        "tool_version": "2.11.40.8+galaxy6",
+                        "tool_version": "2.11.40.8+galaxy7",
                         "type": "tool",
                         "uuid": "3fea4387-3291-4aea-aa56-d856c05e76cb",
                         "when": null,
@@ -1114,14 +1213,14 @@
                             }
                         ]
                     },
-                    "11": {
+                    "12": {
                         "annotation": "",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/compose_text_param/compose_text_param/0.1.1",
                         "errors": null,
-                        "id": 11,
+                        "id": 12,
                         "input_connections": {
                             "components_1|param_type|component_value": {
-                                "id": 6,
+                                "id": 7,
                                 "output_name": "output"
                             }
                         },
@@ -1160,14 +1259,14 @@
                         "when": null,
                         "workflow_outputs": []
                     },
-                    "12": {
+                    "13": {
                         "annotation": "",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/compose_text_param/compose_text_param/0.1.1",
                         "errors": null,
-                        "id": 12,
+                        "id": 13,
                         "input_connections": {
                             "components_1|param_type|component_value": {
-                                "id": 7,
+                                "id": 8,
                                 "output_name": "output"
                             }
                         },
@@ -1206,18 +1305,18 @@
                         "when": null,
                         "workflow_outputs": []
                     },
-                    "13": {
+                    "14": {
                         "annotation": "",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/deg_annotate/deg_annotate/1.1.0+galaxy1",
                         "errors": null,
-                        "id": 13,
+                        "id": 14,
                         "input_connections": {
                             "annotation": {
                                 "id": 2,
                                 "output_name": "output"
                             },
                             "input_table": {
-                                "id": 10,
+                                "id": 11,
                                 "output_name": "deseq_out"
                             }
                         },
@@ -1256,14 +1355,14 @@
                         "when": null,
                         "workflow_outputs": []
                     },
-                    "14": {
+                    "15": {
                         "annotation": "",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.11+galaxy0",
                         "errors": null,
-                        "id": 14,
+                        "id": 15,
                         "input_connections": {
                             "infile": {
-                                "id": 10,
+                                "id": 11,
                                 "output_name": "counts_out"
                             }
                         },
@@ -1302,18 +1401,18 @@
                         "when": null,
                         "workflow_outputs": []
                     },
-                    "15": {
+                    "16": {
                         "annotation": "",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_cat/9.11+galaxy0",
                         "errors": null,
-                        "id": 15,
+                        "id": 16,
                         "input_connections": {
                             "inputs": {
-                                "id": 9,
+                                "id": 10,
                                 "output_name": "output"
                             },
                             "queries_0|inputs2": {
-                                "id": 13,
+                                "id": 14,
                                 "output_name": "output"
                             }
                         },
@@ -1367,14 +1466,14 @@
                             }
                         ]
                     },
-                    "16": {
+                    "17": {
                         "annotation": "",
                         "content_id": "param_value_from_file",
                         "errors": null,
-                        "id": 16,
+                        "id": 17,
                         "input_connections": {
                             "input1": {
-                                "id": 14,
+                                "id": 15,
                                 "output_name": "outfile"
                             }
                         },
@@ -1407,18 +1506,18 @@
                         "when": null,
                         "workflow_outputs": []
                     },
-                    "17": {
+                    "18": {
                         "annotation": "",
                         "content_id": "Filter1",
                         "errors": null,
-                        "id": 17,
+                        "id": 18,
                         "input_connections": {
                             "cond": {
-                                "id": 11,
+                                "id": 12,
                                 "output_name": "out1"
                             },
                             "input": {
-                                "id": 15,
+                                "id": 16,
                                 "output_name": "out_file1"
                             }
                         },
@@ -1458,22 +1557,22 @@
                         "when": null,
                         "workflow_outputs": []
                     },
-                    "18": {
+                    "19": {
                         "annotation": "",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/volcanoplot/volcanoplot/4.0.5+galaxy0",
                         "errors": null,
-                        "id": 18,
+                        "id": 19,
                         "input_connections": {
                             "input": {
-                                "id": 15,
+                                "id": 16,
                                 "output_name": "out_file1"
                             },
                             "lfc_thresh": {
-                                "id": 7,
+                                "id": 8,
                                 "output_name": "output"
                             },
                             "signif_thresh": {
-                                "id": 6,
+                                "id": 7,
                                 "output_name": "output"
                             }
                         },
@@ -1520,14 +1619,14 @@
                             }
                         ]
                     },
-                    "19": {
+                    "20": {
                         "annotation": "",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/compose_text_param/compose_text_param/0.1.1",
                         "errors": null,
-                        "id": 19,
+                        "id": 20,
                         "input_connections": {
                             "components_1|param_type|component_value": {
-                                "id": 16,
+                                "id": 17,
                                 "output_name": "text_param"
                             }
                         },
@@ -1566,18 +1665,18 @@
                         "when": null,
                         "workflow_outputs": []
                     },
-                    "20": {
+                    "21": {
                         "annotation": "",
                         "content_id": "Filter1",
                         "errors": null,
-                        "id": 20,
+                        "id": 21,
                         "input_connections": {
                             "cond": {
-                                "id": 12,
+                                "id": 13,
                                 "output_name": "out1"
                             },
                             "input": {
-                                "id": 17,
+                                "id": 18,
                                 "output_name": "out_file1"
                             }
                         },
@@ -1618,18 +1717,18 @@
                             }
                         ]
                     },
-                    "21": {
+                    "22": {
                         "annotation": "",
                         "content_id": "join1",
                         "errors": null,
-                        "id": 21,
+                        "id": 22,
                         "input_connections": {
                             "input1": {
-                                "id": 10,
+                                "id": 11,
                                 "output_name": "counts_out"
                             },
                             "input2": {
-                                "id": 20,
+                                "id": 21,
                                 "output_name": "out_file1"
                             }
                         },
@@ -1662,18 +1761,18 @@
                         "when": null,
                         "workflow_outputs": []
                     },
-                    "22": {
+                    "23": {
                         "annotation": "",
                         "content_id": "Cut1",
                         "errors": null,
-                        "id": 22,
+                        "id": 23,
                         "input_connections": {
                             "columnList": {
-                                "id": 19,
+                                "id": 20,
                                 "output_name": "out1"
                             },
                             "input": {
-                                "id": 21,
+                                "id": 22,
                                 "output_name": "out_file1"
                             }
                         },
@@ -1713,14 +1812,14 @@
                         "when": null,
                         "workflow_outputs": []
                     },
-                    "23": {
+                    "24": {
                         "annotation": "",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2/3.3.0+galaxy0",
                         "errors": null,
-                        "id": 23,
+                        "id": 24,
                         "input_connections": {
                             "input1": {
-                                "id": 22,
+                                "id": 23,
                                 "output_name": "out_file1"
                             }
                         },
@@ -1767,14 +1866,14 @@
                             }
                         ]
                     },
-                    "24": {
+                    "25": {
                         "annotation": "",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2/3.3.0+galaxy0",
                         "errors": null,
-                        "id": 24,
+                        "id": 25,
                         "input_connections": {
                             "input1": {
-                                "id": 22,
+                                "id": 23,
                                 "output_name": "out_file1"
                             }
                         },
@@ -1820,6 +1919,33 @@
                                 "uuid": "7892f843-c445-473e-8be1-d603cbe4f2a3"
                             }
                         ]
+                    },
+                    "26": {
+                        "annotation": "Optional. Leave empty to report the target level against the reference level of the primary factor. To report another coefficient of the model instead, such as an interaction, give the term as written in the design formula (e.g. 'Genotype:Treatment', which works when both factors have two levels) or the coefficient name (e.g. 'Genotypemutant.Treatmenttreated'). DESeq2 lists the coefficient names in its job output. The target level is not used when a coefficient is given.",
+                        "content_id": null,
+                        "errors": null,
+                        "id": 26,
+                        "input_connections": {},
+                        "inputs": [
+                            {
+                                "description": "Optional. Leave empty to report the target level against the reference level of the primary factor. To report another coefficient of the model instead, such as an interaction, give the term as written in the design formula (e.g. 'Genotype:Treatment', which works when both factors have two levels) or the coefficient name (e.g. 'Genotypemutant.Treatmenttreated'). DESeq2 lists the coefficient names in its job output. The target level is not used when a coefficient is given.",
+                                "name": "Model coefficient"
+                            }
+                        ],
+                        "label": "Model coefficient",
+                        "name": "Input parameter",
+                        "outputs": [],
+                        "position": {
+                            "left": 150.4753923836675,
+                            "top": 809.5486767979796
+                        },
+                        "tool_id": null,
+                        "tool_state": "{\"multiple\": false, \"validators\": [{\"message\": \"Give a term of the design formula such as Genotype:Treatment, or a coefficient name (letters, digits, . and _)\", \"expression\": \"^\\\\s*([a-zA-Z.][a-zA-Z0-9_.]*(\\\\s*:\\\\s*[a-zA-Z.][a-zA-Z0-9_.]*)*)?\\\\s*$\", \"negate\": false, \"type\": \"regex\"}], \"parameter_type\": \"text\", \"optional\": true, \"default\": \"\"}",
+                        "tool_version": null,
+                        "type": "parameter_input",
+                        "uuid": "dd073b83-e622-45f0-ba06-953cd9acd9c9",
+                        "when": null,
+                        "workflow_outputs": []
                     }
                 },
                 "tags": [
@@ -1872,11 +1998,11 @@
                 }
             ]
         },
-        "19": {
+        "21": {
             "annotation": "",
             "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_text_file_with_recurring_lines/9.11+galaxy0",
             "errors": null,
-            "id": 19,
+            "id": 21,
             "input_connections": {},
             "inputs": [],
             "label": "Sample sheet header",
@@ -1889,7 +2015,7 @@
             ],
             "position": {
                 "left": 650,
-                "top": 1150
+                "top": 1550
             },
             "post_job_actions": {
                 "HideDatasetActionoutfile": {
@@ -1913,14 +2039,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "20": {
+        "22": {
             "annotation": "",
             "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_sed_tool/9.11+galaxy0",
             "errors": null,
-            "id": 20,
+            "id": 22,
             "input_connections": {
                 "infile": {
-                    "id": 19,
+                    "id": 21,
                     "output_name": "outfile"
                 }
             },
@@ -1935,7 +2061,7 @@
             ],
             "position": {
                 "left": 900,
-                "top": 1150
+                "top": 1550
             },
             "post_job_actions": {
                 "ChangeDatatypeActionoutput": {
@@ -1966,18 +2092,18 @@
             "when": null,
             "workflow_outputs": []
         },
-        "21": {
+        "23": {
             "annotation": "",
             "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_cat/9.11+galaxy0",
             "errors": null,
-            "id": 21,
+            "id": 23,
             "input_connections": {
                 "inputs": {
-                    "id": 20,
+                    "id": 22,
                     "output_name": "output"
                 },
                 "queries_0|inputs2": {
-                    "id": 16,
+                    "id": 18,
                     "output_name": "output"
                 }
             },
@@ -1992,7 +2118,7 @@
             ],
             "position": {
                 "left": 1150,
-                "top": 1050
+                "top": 1450
             },
             "post_job_actions": {
                 "ChangeDatatypeActionout_file1": {
@@ -2023,11 +2149,11 @@
             "when": null,
             "workflow_outputs": []
         },
-        "22": {
-            "annotation": "Builds the awk program that checks the design formula and the reference level against the sample sheet.",
+        "24": {
+            "annotation": "Builds the awk program that checks the design formula, the reference level and the target level against the sample sheet.",
             "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/compose_text_param/compose_text_param/0.1.1",
             "errors": null,
-            "id": 22,
+            "id": 24,
             "input_connections": {
                 "components_1|param_type|component_value": {
                     "id": 4,
@@ -2035,6 +2161,14 @@
                 },
                 "components_3|param_type|component_value": {
                     "id": 5,
+                    "output_name": "output"
+                },
+                "components_5|param_type|component_value": {
+                    "id": 6,
+                    "output_name": "output"
+                },
+                "components_7|param_type|component_value": {
+                    "id": 7,
                     "output_name": "output"
                 }
             },
@@ -2049,7 +2183,7 @@
             ],
             "position": {
                 "left": 1150,
-                "top": 1220
+                "top": 1620
             },
             "post_job_actions": {
                 "HideDatasetActionout1": {
@@ -2065,7 +2199,7 @@
                 "owner": "iuc",
                 "tool_shed": "toolshed.g2.bx.psu.edu"
             },
-            "tool_state": "{\"components\": [{\"__index__\": 0, \"param_type\": {\"select_param_type\": \"text\", \"__current_case__\": 0, \"component_value\": \"BEGIN { formula = \\\"\"}}, {\"__index__\": 1, \"param_type\": {\"select_param_type\": \"text\", \"__current_case__\": 0, \"component_value\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 2, \"param_type\": {\"select_param_type\": \"text\", \"__current_case__\": 0, \"component_value\": \"\\\"; ref = \\\"\"}}, {\"__index__\": 3, \"param_type\": {\"select_param_type\": \"text\", \"__current_case__\": 0, \"component_value\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 4, \"param_type\": {\"select_param_type\": \"text\", \"__current_case__\": 0, \"component_value\": \"\\\"; gsub(/[~ \\\\t]/, \\\"\\\", formula); gsub(/^[ \\\\t]+|[ \\\\t]+$/, \\\"\\\", ref); m = split(formula, terms, /[+*:]/); for (i = 1; i <= m; i++) if (!(terms[i] in seen)) { seen[terms[i]] = 1; vars[++n] = terms[i] }; primary = vars[n] } function fail(msg) { printf(\\\"Design check failed: \\\" msg \\\". %s\\\") } NR == 1 { for (i = 1; i <= NF; i++) col[$i] = i; cols = $0; gsub(/\\\\t/, \\\", \\\", cols); for (i = 1; i <= n; i++) { if (!(vars[i] in col)) fail(\\\"the design formula uses \\\" vars[i] \\\", which is not a column of the sample sheet (\\\" cols \\\")\\\"); if (col[vars[i]] == 1) fail(\\\"the design formula uses \\\" vars[i] \\\", which is the column of sample identifiers\\\") } } NR > 1 { for (i = 1; i <= n; i++) if ($(col[vars[i]]) == \\\"\\\") fail(\\\"sample \\\" $1 \\\" has no value in column \\\" vars[i] \\\", which the design formula uses\\\"); levels[$(col[primary])] = 1 } END { for (l in levels) { nlevels++; found = found (found == \\\"\\\" ? \\\"\\\" : \\\", \\\") l }; if (nlevels < 2) fail(\\\"column \\\" primary \\\" needs at least two different values to compare, found only \\\" found); if (ref != \\\"\\\" && !(ref in levels)) fail(\\\"the reference level \\\" ref \\\" is not a value of column \\\" primary \\\" (\\\" found \\\")\\\") } { print }\"}}], \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+            "tool_state": "{\"components\": [{\"__index__\": 0, \"param_type\": {\"select_param_type\": \"text\", \"__current_case__\": 0, \"component_value\": \"BEGIN { formula = \\\"\"}}, {\"__index__\": 1, \"param_type\": {\"select_param_type\": \"text\", \"__current_case__\": 0, \"component_value\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 2, \"param_type\": {\"select_param_type\": \"text\", \"__current_case__\": 0, \"component_value\": \"\\\"; ref = \\\"\"}}, {\"__index__\": 3, \"param_type\": {\"select_param_type\": \"text\", \"__current_case__\": 0, \"component_value\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 4, \"param_type\": {\"select_param_type\": \"text\", \"__current_case__\": 0, \"component_value\": \"\\\"; target = \\\"\"}}, {\"__index__\": 5, \"param_type\": {\"select_param_type\": \"text\", \"__current_case__\": 0, \"component_value\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 6, \"param_type\": {\"select_param_type\": \"text\", \"__current_case__\": 0, \"component_value\": \"\\\"; coef = \\\"\"}}, {\"__index__\": 7, \"param_type\": {\"select_param_type\": \"text\", \"__current_case__\": 0, \"component_value\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 8, \"param_type\": {\"select_param_type\": \"text\", \"__current_case__\": 0, \"component_value\": \"\\\"; gsub(/[~ \\\\t]/, \\\"\\\", formula); gsub(/^[ \\\\t]+|[ \\\\t]+$/, \\\"\\\", ref); gsub(/^[ \\\\t]+|[ \\\\t]+$/, \\\"\\\", target); gsub(/[ \\\\t]/, \\\"\\\", coef); m = split(formula, terms, /[+*:]/); for (i = 1; i <= m; i++) if (!(terms[i] in seen)) { seen[terms[i]] = 1; vars[++n] = terms[i] }; primary = vars[n] } function fail(msg) { printf(\\\"Design check failed: \\\" msg \\\". %s\\\") } NR == 1 { for (i = 1; i <= NF; i++) col[$i] = i; cols = $0; gsub(/\\\\t/, \\\", \\\", cols); for (i = 1; i <= n; i++) { if (!(vars[i] in col)) fail(\\\"the design formula uses \\\" vars[i] \\\", which is not a column of the sample sheet (\\\" cols \\\")\\\"); if (col[vars[i]] == 1) fail(\\\"the design formula uses \\\" vars[i] \\\", which is the column of sample identifiers\\\") } } NR > 1 { for (i = 1; i <= n; i++) if ($(col[vars[i]]) == \\\"\\\") fail(\\\"sample \\\" $1 \\\" has no value in column \\\" vars[i] \\\", which the design formula uses\\\"); levels[$(col[primary])] = 1 } END { for (l in levels) { nlevels++; found = found (found == \\\"\\\" ? \\\"\\\" : \\\", \\\") l }; if (nlevels < 2) fail(\\\"column \\\" primary \\\" needs at least two different values to compare, found only \\\" found); if (ref != \\\"\\\" && !(ref in levels)) fail(\\\"the reference level \\\" ref \\\" is not a value of column \\\" primary \\\" (\\\" found \\\")\\\"); if (coef == \\\"\\\") { if (target != \\\"\\\" && !(target in levels)) fail(\\\"the target level \\\" target \\\" is not a value of column \\\" primary \\\" (\\\" found \\\")\\\"); if (target != \\\"\\\" && target == ref) fail(\\\"the target level and the reference level are both \\\" ref); if (nlevels > 2 && target == \\\"\\\") fail(\\\"column \\\" primary \\\" has more than two different values (\\\" found \\\"), so a target level is needed\\\") } } { print }\"}}], \"__page__\": null, \"__rerun_remap_job_id__\": null}",
             "tool_uuid": null,
             "tool_version": "0.1.1",
             "type": "tool",
@@ -2073,18 +2207,18 @@
             "when": null,
             "workflow_outputs": []
         },
-        "23": {
-            "annotation": "Runs at the start of the invocation, alongside read processing, and fails if a variable of the design formula is not a sample sheet column, if a sample has no value for one of them, if the primary factor has fewer than two levels, or if the reference level is not a value of the primary factor. The job error names the problem.",
+        "25": {
+            "annotation": "Runs at the start of the invocation, alongside read processing, and fails within seconds if a variable of the design formula is not a sample sheet column, if a sample has no value for one of them, if the primary factor has fewer than two levels, if the reference or target level is not a value of the primary factor, or if the primary factor has more than two levels and no target level is given. The target level checks are skipped when a model coefficient is given. The job error names the problem.",
             "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.11+galaxy0",
             "errors": null,
-            "id": 23,
+            "id": 25,
             "input_connections": {
                 "code": {
-                    "id": 22,
+                    "id": 24,
                     "output_name": "out1"
                 },
                 "infile": {
-                    "id": 21,
+                    "id": 23,
                     "output_name": "out_file1"
                 }
             },
@@ -2099,7 +2233,7 @@
             ],
             "position": {
                 "left": 1400,
-                "top": 1100
+                "top": 1500
             },
             "post_job_actions": {
                 "RenameDatasetActionoutfile": {
