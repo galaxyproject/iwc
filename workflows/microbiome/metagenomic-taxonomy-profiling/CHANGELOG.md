@@ -14,6 +14,7 @@
 - Give every profiler subworkflow the same kinds of visible outputs: the profiler's own profile, a Krona chart, the taxpasta-standardised profiles, the inputs of the MultiQC module where MultiQC has one (Kraken2, Bracken, MetaPhlAn, Sylph) and a top-species table as MultiQC custom content (all profilers)
 - Tag every output with its profiler (`kraken2`, `bracken`, `metaphlan`, `sylph`, `motus`, `kaiju`) or `combined`, and with the kind of output (`profile`, `read-classification`, `krona`, `taxpasta-standardised`, `multiqc-module`, `multiqc-custom`, `abundance-table`, `multiqc-report`); hide intermediate datasets
 - Return the genome-level Sylph profile and the sylph-tax taxonomy profiles
+- Pass each sample's name to MetaPhlAn and mOTUs, so that their profiles name the sample (instead of `Metaphlan_Analysis` or no name)
 
 ## [0.1] - 2024-04-25
 
