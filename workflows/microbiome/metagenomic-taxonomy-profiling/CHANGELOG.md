@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.0] - 2026-12-06
+## [1.0] - 2026-12-09
 
 - Add MetaPhlAn, Sylph, mOTUs and Kaiju in addition to Kraken2 as taxonomy profilers
 - Add Bracken for abundance re-estimation of the Kraken2 reports
@@ -11,7 +11,9 @@
 - Add MultiQC for an aggregated HTML report for cross-sample and cross-tool comparisons, showing only the profilers that ran; Sylph samples are named like the other profilers; mOTUs and Kaiju get a top-species bar chart
 - Decompress the reads before mOTUs, which recognises compressed files only by their file name extension, and before Kaiju, which reads uncompressed FASTQ only
 - Offer the databases installed on the Galaxy server as choices for all database inputs
-- Name and tag the workflow outputs by profiler (`kraken2`, `bracken`, `metaphlan`, `sylph`, `motus`, `kaiju`, `combined`) and hide intermediate datasets
+- Give every profiler subworkflow the same kinds of visible outputs: the profiler's own profile, a Krona chart, the taxpasta-standardised profiles, the inputs of the MultiQC module where MultiQC has one (Kraken2, Bracken, MetaPhlAn, Sylph) and a top-species table as MultiQC custom content (all profilers)
+- Tag every output with its profiler (`kraken2`, `bracken`, `metaphlan`, `sylph`, `motus`, `kaiju`) or `combined`, and with the kind of output (`profile`, `read-classification`, `krona`, `taxpasta-standardised`, `multiqc-module`, `multiqc-custom`, `abundance-table`, `multiqc-report`); hide intermediate datasets
+- Return the genome-level Sylph profile and the sylph-tax taxonomy profiles
 
 ## [0.1] - 2024-04-25
 

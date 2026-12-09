@@ -49,11 +49,24 @@ All database inputs are the identifiers of databases installed on the Galaxy ser
 
 ## Outputs
 
-- Per profiler (only when it ran): raw profiles (Kraken2 classification and report, Bracken reports, MetaPhlAn profile, Sylph profile and merged table, mOTUs profile, Kaiju read classification and species profile), a Krona chart and the standardised profile table (`sample, taxonomy_id, name, rank, lineage, id_lineage, rank_lineage, count`).
+Every profiler subworkflow returns the same kinds of outputs (only when the profiler ran), tagged with the profiler (`kraken2`, `bracken`, `metaphlan`, `sylph`, `motus`, `kaiju`) and the kind of output:
+
+| Kind (tag) | Kraken2 | Bracken | MetaPhlAn | Sylph | mOTUs | Kaiju |
+| --- | --- | --- | --- | --- | --- | --- |
+| Profile (`profile`) | Kraken2 report | Bracken report | MetaPhlAn profile | Sylph profile (one row per genome) | mOTUs profile | Kaiju profile (kaiju2table, species) |
+| Krona chart (`krona`) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Standardised profiles (`taxpasta-standardised`) | ✓ | ✓ | ✓ | ✓ (taxpasta columns, see below) | ✓ | ✓ |
+| MultiQC module input (`multiqc-module`) | Kraken2 reports | Bracken reports (`_Bracken` sample suffix) | MetaPhlAn profiles | Sylph taxonomy profiles (sylph-tax) | – | – |
+| MultiQC custom content (`multiqc-custom`): top 10 species per sample | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Per-read classification (`read-classification`) | ✓ | – | – | – | – | ✓ |
+
+Further profiler-specific outputs: the Bracken Kraken-style report and the Sylph merged profile (one column per sample). The standardised profiles have the columns `sample, taxonomy_id, name, rank, lineage, id_lineage, rank_lineage, count`. They are made with taxpasta, except for Sylph, which taxpasta does not support: the sylph-tax profiles are converted to the same columns with the lineage of the Sylph database (e.g. GTDB). The MultiQC report uses the module inputs and the mOTUs and Kaiju custom content.
+
+Outputs combining all profilers (tag `combined`):
+
 - **Standardised profiles of all classifiers**: the standardised tables of all profilers that ran, with a `classifier` column.
 - **Abundances per taxonomic rank**: long table `classifier, sample, rank, taxonomy_id, name, count, percentage`.
 - **Abundance tables per rank**: collection with one wide table of percentages per rank (`domain`, `phylum`, `class`, `order`, `family`, `genus`, `species`), one column per profiler and sample, with the classifier on the first and the sample on the second header row.
-- Outputs are tagged by profiler (`kraken2`, `bracken`, `metaphlan`, `sylph`, `motus`, `kaiju`) or `combined`; intermediate datasets are hidden.
 - **MultiQC report**.
 
 Counts are not comparable between profilers (reads for Kraken2, Bracken and Kaiju, parts per million of the relative abundance for MetaPhlAn, mOTUs and Sylph); use the percentages to compare profilers. Kraken2, Bracken, MetaPhlAn, mOTUs and Kaiju use NCBI taxon names, Sylph uses the names of its database (e.g. GTDB), so the same organism can appear under different names (e.g. *Proteobacteria* and *Pseudomonadota*).
