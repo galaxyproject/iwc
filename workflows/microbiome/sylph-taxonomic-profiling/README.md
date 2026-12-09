@@ -19,6 +19,12 @@ Database inputs offer the databases installed on the Galaxy server.
 3. **Krona** chart of the merged profile.
 4. The sylph-tax profiles are converted to the same columns as taxpasta output (`sample, taxonomy_id, name, rank, lineage, id_lineage, rank_lineage, count`), with the database lineage (e.g. GTDB).
 
+## Comparison with similar workflows
+
+- **Metagenomic Taxonomic Community Profiling** (`microbiome/metagenomic-taxonomy-profiling`, [iwc#1063](https://github.com/galaxyproject/iwc/pull/1063)): runs this subworkflow together with the other profilers (Kraken2 and Bracken, MetaPhlAn, Sylph, mOTUs, Kaiju) on the same reads and combines their results into one standardised table, abundance tables and one MultiQC report. Use it to compare profilers; use this workflow if you only need Sylph.
+- **Kraken2 and Bracken Taxonomic Profiling**, **MetaPhlAn Taxonomic Profiling**, **mOTUs Taxonomic Profiling**, **Kaiju Taxonomic Profiling**: the other standalone profiler workflows have the same kinds of outputs and tags (see below), so their results can be compared and combined.
+- **Taxonomy Profiling and Visualisation with Krona** (`microbiome/pathogen-identification/taxonomy-profiling-and-visualization-with-krona`): profiles pre-processed Nanopore reads with Kraken2 (k-mer matching assigning each read), as part of the PathoGFAIR pathogen detection workflows. Sylph instead estimates which database genomes are present, with their ANI and coverage, from k-mer containment against genome sketches, without classifying single reads.
+
 ## Outputs
 
 | Output | Tags |
