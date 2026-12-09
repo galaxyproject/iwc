@@ -22,6 +22,12 @@ Database inputs offer the databases installed on the Galaxy server.
 3. **taxpasta** standardises each Kraken2 report with the NCBI taxonomy (taxon name, rank and lineages); the samples are joined into one table with a `sample` column.
 4. Optional nested **Bracken** subworkflow (input *Run Bracken*): re-estimates the abundances from the Kraken2 reports at the selected rank, with a Krona chart, a Kraken-style report and a taxpasta-standardised table. Bracken reuses the Kraken2 reports, Kraken2 is not run a second time.
 
+## Comparison with similar workflows
+
+- **Metagenomic Taxonomic Community Profiling** (`microbiome/metagenomic-taxonomy-profiling`, [iwc#1063](https://github.com/galaxyproject/iwc/pull/1063)): runs this subworkflow together with the other profilers (Kraken2 and Bracken, MetaPhlAn, Sylph, mOTUs, Kaiju) on the same reads and combines their results into one standardised table, abundance tables and one MultiQC report. Use it to compare profilers; use this workflow if you only need Kraken2.
+- **MetaPhlAn Taxonomic Profiling**, **Sylph Taxonomic Profiling**, **mOTUs Taxonomic Profiling**, **Kaiju Taxonomic Profiling**: the other standalone profiler workflows have the same kinds of outputs and tags (see below), so their results can be compared and combined.
+- **Taxonomy Profiling and Visualisation with Krona** (`microbiome/pathogen-identification/taxonomy-profiling-and-visualization-with-krona`): also runs Kraken2 with a Krona chart, but on pre-processed Nanopore reads, as part of the PathoGFAIR pathogen detection workflows. It has no Bracken re-estimation, taxpasta standardisation or MultiQC outputs.
+
 ## Outputs
 
 | Output | Tags |
