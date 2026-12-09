@@ -1,13 +1,17 @@
 # Changelog
 
-## [0.11] - 2026-12-07
+## [0.11] - 2026-12-09
+
+### Changes
+- Hi-C trimming (when enabled) now also removes poly-G tails with Cutadapt's NextSeq trimming (`--nextseq-trim 20`) and drops read pairs where a read is shorter than 30 bp (previously 1 bp). On two-colour Illumina data (NovaSeq, NextSeq), adapter-dimer reads with poly-G tails can map by the tens of millions to a single poly-C stretch of the assembly, which made `samtools markdup` run out of memory in the downstream Hi-C mapping workflows (samtools/samtools#2296). On such a pile from a VGP Hi-C library, 28.1 M of 28.2 M reads mapped to one position without trimming, and 31 k with it.
 
 ### Automatic update
-- `toolshed.g2.bx.psu.edu/repos/lparsons/cutadapt/cutadapt/5.2+galaxy2` was updated to `toolshed.g2.bx.psu.edu/repos/lparsons/cutadapt/cutadapt/5.2+galaxy3`
-- `toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc/1.35+galaxy4` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc/1.35+galaxy7`
 - `toolshed.g2.bx.psu.edu/repos/bgruening/hifiasm/hifiasm/0.25.0+galaxy3` was updated to `toolshed.g2.bx.psu.edu/repos/bgruening/hifiasm/hifiasm/0.25.0+galaxy4`
 - `toolshed.g2.bx.psu.edu/repos/iuc/bandage/bandage_image/2022.09+galaxy4` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/bandage/bandage_image/2022.09+galaxy5`
+- `toolshed.g2.bx.psu.edu/repos/iuc/datamash_ops/datamash_ops/1.9+galaxy0` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/datamash_ops/datamash_ops/1.9+galaxy1`
 - `toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_point/ggplot2_point/3.5.1+galaxy2` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_point/ggplot2_point/3.5.1+galaxy4`
+- `toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc/1.35+galaxy4` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc/1.35+galaxy8`
+- `toolshed.g2.bx.psu.edu/repos/lparsons/cutadapt/cutadapt/5.2+galaxy2` was updated to `toolshed.g2.bx.psu.edu/repos/lparsons/cutadapt/cutadapt/5.2+galaxy3`
 
 ## [0.10] - 2026-10-19
 
