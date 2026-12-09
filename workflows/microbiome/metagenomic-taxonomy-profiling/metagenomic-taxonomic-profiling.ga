@@ -438,8 +438,98 @@
             "workflow_outputs": []
         },
         "16": {
-            "annotation": "Profile the reads with Sylph and sylph-tax, draw a Krona chart and bring the profiles into the standard columns. Runs only when Sylph is switched on.",
+            "errors": null,
+            "type": "tool",
+            "inputs": [],
+            "when": null,
             "id": 16,
+            "label": "List sample names",
+            "name": "Extract element identifiers",
+            "annotation": "List the sample names (element identifiers of the reads), one per line, for MetaPhlAn and mOTUs.",
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/collection_element_identifiers/collection_element_identifiers/0.0.3",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/collection_element_identifiers/collection_element_identifiers/0.0.3",
+            "tool_version": "0.0.3",
+            "tool_shed_repository": {
+                "changeset_revision": "3e27acfa4830",
+                "name": "collection_element_identifiers",
+                "owner": "iuc",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "input_connections": {
+                "input_collection": {
+                    "id": 0,
+                    "output_name": "output"
+                }
+            },
+            "outputs": [
+                {
+                    "name": "output",
+                    "type": "txt"
+                }
+            ],
+            "post_job_actions": {
+                "HideDatasetActionoutput": {
+                    "action_arguments": {},
+                    "action_type": "HideDatasetAction",
+                    "output_name": "output"
+                }
+            },
+            "position": {
+                "left": 300,
+                "top": 150
+            },
+            "uuid": "92fe6881-5781-4e87-9b5e-0ada8ff86c4c",
+            "workflow_outputs": [],
+            "tool_state": "{\"input_collection\": {\"__class__\": \"ConnectedValue\"}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}"
+        },
+        "17": {
+            "errors": null,
+            "type": "tool",
+            "inputs": [],
+            "when": null,
+            "id": 17,
+            "label": "Put each sample name in its own file",
+            "name": "Split file",
+            "annotation": "One file per sample name. The files are numbered, so the samples keep the order of the reads collection.",
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/bgruening/split_file_to_collection/split_file_to_collection/0.5.2",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/split_file_to_collection/split_file_to_collection/0.5.2",
+            "tool_version": "0.5.2",
+            "tool_shed_repository": {
+                "changeset_revision": "2dae863c8f42",
+                "name": "split_file_to_collection",
+                "owner": "bgruening",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "input_connections": {
+                "split_parms|input": {
+                    "id": 16,
+                    "output_name": "output"
+                }
+            },
+            "outputs": [
+                {
+                    "name": "list_output_generic",
+                    "type": "input"
+                }
+            ],
+            "post_job_actions": {
+                "HideDatasetActionlist_output_generic": {
+                    "action_arguments": {},
+                    "action_type": "HideDatasetAction",
+                    "output_name": "list_output_generic"
+                }
+            },
+            "position": {
+                "left": 600,
+                "top": 150
+            },
+            "uuid": "9aa72674-3570-4c98-9138-a50a654166e5",
+            "workflow_outputs": [],
+            "tool_state": "{\"split_parms\": {\"select_ftype\": \"generic\", \"__current_case__\": 6, \"input\": {\"__class__\": \"ConnectedValue\"}, \"split_method\": {\"select_split_method\": \"number\", \"__current_case__\": 1, \"record_length\": \"1\"}, \"select_mode\": {\"mode\": \"chunk\", \"__current_case__\": 0, \"chunksize\": \"1\"}, \"newfilenames\": \"sample_name\", \"select_allocate\": {\"allocate\": \"batch\", \"__current_case__\": 1}}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}"
+        },
+        "18": {
+            "annotation": "Profile the reads with Sylph and sylph-tax, draw a Krona chart and bring the profiles into the standard columns. Runs only when Sylph is switched on.",
+            "id": 18,
             "input_connections": {
                 "Reads": {
                     "id": 0,
@@ -1140,9 +1230,9 @@
                 }
             ]
         },
-        "17": {
+        "19": {
             "annotation": "Classify the reads with Kraken2, draw a Krona chart, standardise the profiles with taxpasta and optionally re-estimate the abundances with Bracken. Runs only when Kraken2 is switched on.",
-            "id": 17,
+            "id": 19,
             "input_connections": {
                 "Bracken database": {
                     "id": 4,
@@ -2655,9 +2745,9 @@
                 }
             ]
         },
-        "18": {
+        "20": {
             "annotation": "Profile the reads with MetaPhlAn, draw a Krona chart and standardise the species-level profiles with taxpasta. Runs only when MetaPhlAn is switched on.",
-            "id": 18,
+            "id": 20,
             "input_connections": {
                 "MetaPhlAn database": {
                     "id": 7,
@@ -2677,6 +2767,11 @@
                 "when": {
                     "id": 6,
                     "output_name": "output"
+                },
+                "Sample names": {
+                    "id": 17,
+                    "input_subworkflow_step_id": 3,
+                    "output_name": "list_output_generic"
                 }
             },
             "inputs": [],
@@ -2776,49 +2871,31 @@
                         "workflow_outputs": []
                     },
                     "3": {
+                        "annotation": "One text file per sample with its name, in the order of the reads collection (element identifiers of the reads, split into one file each).",
+                        "content_id": null,
                         "errors": null,
-                        "type": "tool",
-                        "inputs": [],
-                        "when": null,
                         "id": 3,
-                        "label": "List MetaPhlAn sample names",
-                        "name": "Extract element identifiers",
-                        "annotation": "List the sample names of the reads collection, one per line.",
-                        "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/collection_element_identifiers/collection_element_identifiers/0.0.3",
-                        "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/collection_element_identifiers/collection_element_identifiers/0.0.3",
-                        "tool_version": "0.0.3",
-                        "tool_shed_repository": {
-                            "changeset_revision": "3e27acfa4830",
-                            "name": "collection_element_identifiers",
-                            "owner": "iuc",
-                            "tool_shed": "toolshed.g2.bx.psu.edu"
-                        },
-                        "input_connections": {
-                            "input_collection": {
-                                "id": 0,
-                                "output_name": "output"
-                            }
-                        },
-                        "outputs": [
+                        "input_connections": {},
+                        "inputs": [
                             {
-                                "name": "output",
-                                "type": "txt"
+                                "description": "One text file per sample with its name, in the order of the reads collection (element identifiers of the reads, split into one file each).",
+                                "name": "Sample names"
                             }
                         ],
-                        "post_job_actions": {
-                            "HideDatasetActionoutput": {
-                                "action_arguments": {},
-                                "action_type": "HideDatasetAction",
-                                "output_name": "output"
-                            }
-                        },
+                        "label": "Sample names",
+                        "name": "Input dataset collection",
+                        "outputs": [],
                         "position": {
                             "left": 0,
                             "top": 655
                         },
-                        "uuid": "655aea9b-d0ab-4259-bf97-8744cb7582fa",
-                        "workflow_outputs": [],
-                        "tool_state": "{\"input_collection\": {\"__class__\": \"ConnectedValue\"}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}"
+                        "tool_id": null,
+                        "tool_state": "{\"optional\": false, \"tag\": null, \"collection_type\": \"list\", \"fields\": null, \"column_definitions\": null}",
+                        "tool_version": null,
+                        "type": "data_collection_input",
+                        "uuid": "c1678c7a-0bfe-4ce4-afff-52aa2fb4502b",
+                        "when": null,
+                        "workflow_outputs": []
                     },
                     "4": {
                         "errors": null,
@@ -2826,51 +2903,6 @@
                         "inputs": [],
                         "when": null,
                         "id": 4,
-                        "label": "Put each MetaPhlAn sample name in its own file",
-                        "name": "Split file",
-                        "annotation": "One file per sample name. The files are numbered, so the samples keep the order of the reads collection.",
-                        "tool_id": "toolshed.g2.bx.psu.edu/repos/bgruening/split_file_to_collection/split_file_to_collection/0.5.2",
-                        "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/split_file_to_collection/split_file_to_collection/0.5.2",
-                        "tool_version": "0.5.2",
-                        "tool_shed_repository": {
-                            "changeset_revision": "2dae863c8f42",
-                            "name": "split_file_to_collection",
-                            "owner": "bgruening",
-                            "tool_shed": "toolshed.g2.bx.psu.edu"
-                        },
-                        "input_connections": {
-                            "split_parms|input": {
-                                "id": 3,
-                                "output_name": "output"
-                            }
-                        },
-                        "outputs": [
-                            {
-                                "name": "list_output_generic",
-                                "type": "input"
-                            }
-                        ],
-                        "post_job_actions": {
-                            "HideDatasetActionlist_output_generic": {
-                                "action_arguments": {},
-                                "action_type": "HideDatasetAction",
-                                "output_name": "list_output_generic"
-                            }
-                        },
-                        "position": {
-                            "left": 300,
-                            "top": 655
-                        },
-                        "uuid": "75632771-7a4c-4317-81ef-80f330bdfb1a",
-                        "workflow_outputs": [],
-                        "tool_state": "{\"split_parms\": {\"select_ftype\": \"generic\", \"__current_case__\": 6, \"input\": {\"__class__\": \"ConnectedValue\"}, \"split_method\": {\"select_split_method\": \"number\", \"__current_case__\": 1, \"record_length\": \"1\"}, \"select_mode\": {\"mode\": \"chunk\", \"__current_case__\": 0, \"chunksize\": \"1\"}, \"newfilenames\": \"sample_name\", \"select_allocate\": {\"allocate\": \"batch\", \"__current_case__\": 1}}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}"
-                    },
-                    "5": {
-                        "errors": null,
-                        "type": "tool",
-                        "inputs": [],
-                        "when": null,
-                        "id": 5,
                         "label": "Read MetaPhlAn sample names",
                         "name": "Parse parameter value",
                         "annotation": "Turn each sample name into a text parameter for MetaPhlAn.",
@@ -2879,8 +2911,8 @@
                         "tool_version": "0.1.0",
                         "input_connections": {
                             "input1": {
-                                "id": 4,
-                                "output_name": "list_output_generic"
+                                "id": 3,
+                                "output_name": "output"
                             }
                         },
                         "outputs": [
@@ -2904,11 +2936,11 @@
                         "workflow_outputs": [],
                         "tool_state": "{\"input1\": {\"__class__\": \"ConnectedValue\"}, \"param_type\": \"text\", \"remove_newlines\": true, \"__page__\": 0, \"__rerun_remap_job_id__\": null}"
                     },
-                    "6": {
+                    "5": {
                         "annotation": "Estimate the relative abundance of clades with MetaPhlAn marker genes.",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/metaphlan/metaphlan/4.2.6+galaxy1",
                         "errors": null,
-                        "id": 6,
+                        "id": 5,
                         "input_connections": {
                             "inputs|db|cached_db": {
                                 "id": 1,
@@ -2919,7 +2951,7 @@
                                 "output_name": "output"
                             },
                             "out|sample_id": {
-                                "id": 5,
+                                "id": 4,
                                 "output_name": "text_param"
                             }
                         },
@@ -3000,14 +3032,14 @@
                             }
                         ]
                     },
-                    "7": {
+                    "6": {
                         "annotation": "Interactive Krona chart of the MetaPhlAn results of all samples.",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/crs4/taxonomy_krona_chart/taxonomy_krona_chart/2.7.1+galaxy1",
                         "errors": null,
-                        "id": 7,
+                        "id": 6,
                         "input_connections": {
                             "type_of_data|input": {
-                                "id": 6,
+                                "id": 5,
                                 "output_name": "krona_output_file"
                             }
                         },
@@ -3066,14 +3098,14 @@
                             }
                         ]
                     },
-                    "8": {
+                    "7": {
                         "annotation": "Keep species rows and the unclassified fraction, so that taxpasta does not count the cumulative higher ranks or the SGB rows.",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
                         "errors": null,
-                        "id": 8,
+                        "id": 7,
                         "input_connections": {
                             "infile": {
-                                "id": 6,
+                                "id": 5,
                                 "output_name": "output_file"
                             }
                         },
@@ -3112,14 +3144,14 @@
                         "when": null,
                         "workflow_outputs": []
                     },
-                    "9": {
+                    "8": {
                         "annotation": "Nest every sample in its own list, so that taxpasta runs once per sample.",
                         "content_id": "__APPLY_RULES__",
                         "errors": null,
-                        "id": 9,
+                        "id": 8,
                         "input_connections": {
                             "input": {
-                                "id": 8,
+                                "id": 7,
                                 "output_name": "outfile"
                             }
                         },
@@ -3152,14 +3184,14 @@
                         "when": null,
                         "workflow_outputs": []
                     },
-                    "10": {
+                    "9": {
                         "annotation": "Convert each MetaPhlAn profile to NCBI taxonomy identifiers with names, ranks and lineages.",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/taxpasta/taxpasta/0.7.0+galaxy0",
                         "errors": null,
-                        "id": 10,
+                        "id": 9,
                         "input_connections": {
                             "infile": {
-                                "id": 9,
+                                "id": 8,
                                 "output_name": "output"
                             },
                             "taxonomy": {
@@ -3202,14 +3234,14 @@
                         "when": null,
                         "workflow_outputs": []
                     },
-                    "11": {
+                    "10": {
                         "annotation": "Join the standardised MetaPhlAn tables of all samples, adding the sample name to every line.",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/nml/collapse_collections/collapse_dataset/5.1.0",
                         "errors": null,
-                        "id": 11,
+                        "id": 10,
                         "input_connections": {
                             "input_list": {
-                                "id": 10,
+                                "id": 9,
                                 "output_name": "tabular_output"
                             }
                         },
@@ -3248,14 +3280,14 @@
                         "when": null,
                         "workflow_outputs": []
                     },
-                    "12": {
+                    "11": {
                         "annotation": "Keep a single header line in the standardised MetaPhlAn table.",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
                         "errors": null,
-                        "id": 12,
+                        "id": 11,
                         "input_connections": {
                             "infile": {
-                                "id": 11,
+                                "id": 10,
                                 "output_name": "output"
                             }
                         },
@@ -3309,13 +3341,13 @@
                             }
                         ]
                     },
-                    "13": {
+                    "12": {
                         "annotation": "The MetaPhlAn outputs that the MultiQC MetaPhlAn module reads (same datasets, no job is run).",
                         "content_id": "__FILTER_FAILED_DATASETS__",
                         "errors": null,
                         "input_connections": {
                             "input": {
-                                "id": 6,
+                                "id": 5,
                                 "output_name": "output_file"
                             }
                         },
@@ -3362,16 +3394,16 @@
                                 "uuid": "213c4519-8fc2-4f6b-99b0-679c225b5306"
                             }
                         ],
-                        "id": 13
+                        "id": 12
                     },
-                    "14": {
+                    "13": {
                         "annotation": "Percentages of the 10 most abundant MetaPhlAn species per sample, as MultiQC custom content (bar chart).",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
                         "errors": null,
-                        "id": 14,
+                        "id": 13,
                         "input_connections": {
                             "infile": {
-                                "id": 12,
+                                "id": 11,
                                 "output_name": "outfile"
                             }
                         },
@@ -3461,9 +3493,9 @@
                 }
             ]
         },
-        "19": {
+        "21": {
             "annotation": "Profile the reads with mOTUs, standardise the profiles with taxpasta and draw a Krona chart. Runs only when mOTUs is switched on.",
-            "id": 19,
+            "id": 21,
             "input_connections": {
                 "NCBI taxonomy": {
                     "id": 15,
@@ -3483,6 +3515,11 @@
                 "when": {
                     "id": 11,
                     "output_name": "output"
+                },
+                "Sample names": {
+                    "id": 17,
+                    "input_subworkflow_step_id": 3,
+                    "output_name": "list_output_generic"
                 }
             },
             "inputs": [],
@@ -3582,49 +3619,31 @@
                         "workflow_outputs": []
                     },
                     "3": {
+                        "annotation": "One text file per sample with its name, in the order of the reads collection (element identifiers of the reads, split into one file each).",
+                        "content_id": null,
                         "errors": null,
-                        "type": "tool",
-                        "inputs": [],
-                        "when": null,
                         "id": 3,
-                        "label": "List mOTUs sample names",
-                        "name": "Extract element identifiers",
-                        "annotation": "List the sample names of the reads collection, one per line.",
-                        "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/collection_element_identifiers/collection_element_identifiers/0.0.3",
-                        "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/collection_element_identifiers/collection_element_identifiers/0.0.3",
-                        "tool_version": "0.0.3",
-                        "tool_shed_repository": {
-                            "changeset_revision": "3e27acfa4830",
-                            "name": "collection_element_identifiers",
-                            "owner": "iuc",
-                            "tool_shed": "toolshed.g2.bx.psu.edu"
-                        },
-                        "input_connections": {
-                            "input_collection": {
-                                "id": 0,
-                                "output_name": "output"
-                            }
-                        },
-                        "outputs": [
+                        "input_connections": {},
+                        "inputs": [
                             {
-                                "name": "output",
-                                "type": "txt"
+                                "description": "One text file per sample with its name, in the order of the reads collection (element identifiers of the reads, split into one file each).",
+                                "name": "Sample names"
                             }
                         ],
-                        "post_job_actions": {
-                            "HideDatasetActionoutput": {
-                                "action_arguments": {},
-                                "action_type": "HideDatasetAction",
-                                "output_name": "output"
-                            }
-                        },
+                        "label": "Sample names",
+                        "name": "Input dataset collection",
+                        "outputs": [],
                         "position": {
                             "left": 0,
                             "top": 798
                         },
-                        "uuid": "e9e0d24c-fde1-4024-87b9-402001eb24aa",
-                        "workflow_outputs": [],
-                        "tool_state": "{\"input_collection\": {\"__class__\": \"ConnectedValue\"}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}"
+                        "tool_id": null,
+                        "tool_state": "{\"optional\": false, \"tag\": null, \"collection_type\": \"list\", \"fields\": null, \"column_definitions\": null}",
+                        "tool_version": null,
+                        "type": "data_collection_input",
+                        "uuid": "784da858-31b9-4f84-bdc4-5312082c50fa",
+                        "when": null,
+                        "workflow_outputs": []
                     },
                     "4": {
                         "errors": null,
@@ -3632,51 +3651,6 @@
                         "inputs": [],
                         "when": null,
                         "id": 4,
-                        "label": "Put each mOTUs sample name in its own file",
-                        "name": "Split file",
-                        "annotation": "One file per sample name. The files are numbered, so the samples keep the order of the reads collection.",
-                        "tool_id": "toolshed.g2.bx.psu.edu/repos/bgruening/split_file_to_collection/split_file_to_collection/0.5.2",
-                        "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/split_file_to_collection/split_file_to_collection/0.5.2",
-                        "tool_version": "0.5.2",
-                        "tool_shed_repository": {
-                            "changeset_revision": "2dae863c8f42",
-                            "name": "split_file_to_collection",
-                            "owner": "bgruening",
-                            "tool_shed": "toolshed.g2.bx.psu.edu"
-                        },
-                        "input_connections": {
-                            "split_parms|input": {
-                                "id": 3,
-                                "output_name": "output"
-                            }
-                        },
-                        "outputs": [
-                            {
-                                "name": "list_output_generic",
-                                "type": "input"
-                            }
-                        ],
-                        "post_job_actions": {
-                            "HideDatasetActionlist_output_generic": {
-                                "action_arguments": {},
-                                "action_type": "HideDatasetAction",
-                                "output_name": "list_output_generic"
-                            }
-                        },
-                        "position": {
-                            "left": 300,
-                            "top": 798
-                        },
-                        "uuid": "928f1189-ce3a-4bed-bd18-20d06fb10aa0",
-                        "workflow_outputs": [],
-                        "tool_state": "{\"split_parms\": {\"select_ftype\": \"generic\", \"__current_case__\": 6, \"input\": {\"__class__\": \"ConnectedValue\"}, \"split_method\": {\"select_split_method\": \"number\", \"__current_case__\": 1, \"record_length\": \"1\"}, \"select_mode\": {\"mode\": \"chunk\", \"__current_case__\": 0, \"chunksize\": \"1\"}, \"newfilenames\": \"sample_name\", \"select_allocate\": {\"allocate\": \"batch\", \"__current_case__\": 1}}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}"
-                    },
-                    "5": {
-                        "errors": null,
-                        "type": "tool",
-                        "inputs": [],
-                        "when": null,
-                        "id": 5,
                         "label": "Read mOTUs sample names",
                         "name": "Parse parameter value",
                         "annotation": "Turn each sample name into a text parameter for mOTUs.",
@@ -3685,8 +3659,8 @@
                         "tool_version": "0.1.0",
                         "input_connections": {
                             "input1": {
-                                "id": 4,
-                                "output_name": "list_output_generic"
+                                "id": 3,
+                                "output_name": "output"
                             }
                         },
                         "outputs": [
@@ -3710,11 +3684,11 @@
                         "workflow_outputs": [],
                         "tool_state": "{\"input1\": {\"__class__\": \"ConnectedValue\"}, \"param_type\": \"text\", \"remove_newlines\": true, \"__page__\": 0, \"__rerun_remap_job_id__\": null}"
                     },
-                    "6": {
+                    "5": {
                         "annotation": "mOTUs recognises compressed reads by the .gz file name extension, which Galaxy datasets do not have.",
                         "content_id": "CONVERTER_gz_to_uncompressed",
                         "errors": null,
-                        "id": 6,
+                        "id": 5,
                         "input_connections": {
                             "input1": {
                                 "id": 0,
@@ -3757,14 +3731,14 @@
                         "when": null,
                         "workflow_outputs": []
                     },
-                    "7": {
+                    "6": {
                         "annotation": "Split the paired collection into forward and reverse read collections for mOTUs.",
                         "content_id": "__UNZIP_COLLECTION__",
                         "errors": null,
-                        "id": 7,
+                        "id": 6,
                         "input_connections": {
                             "input": {
-                                "id": 6,
+                                "id": 5,
                                 "output_name": "output1"
                             }
                         },
@@ -3806,26 +3780,26 @@
                         "when": null,
                         "workflow_outputs": []
                     },
-                    "8": {
+                    "7": {
                         "annotation": "Estimate relative abundances with mOTUs marker genes, with NCBI taxonomy identifiers.",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/motus/motus_profiler/3.1.0+galaxy1",
                         "errors": null,
-                        "id": 8,
+                        "id": 7,
                         "input_connections": {
                             "inputs|db|db_cached": {
                                 "id": 1,
                                 "output_name": "output"
                             },
                             "inputs|input_type|reads_type|forward_reads": {
-                                "id": 7,
+                                "id": 6,
                                 "output_name": "forward"
                             },
                             "inputs|input_type|reads_type|reverse_reads": {
-                                "id": 7,
+                                "id": 6,
                                 "output_name": "reverse"
                             },
                             "inputs|sample_name": {
-                                "id": 5,
+                                "id": 4,
                                 "output_name": "text_param"
                             }
                         },
@@ -3888,14 +3862,14 @@
                             }
                         ]
                     },
-                    "9": {
+                    "8": {
                         "annotation": "Convert the mOTUs relative abundances into integer parts per million, as taxpasta expects counts.",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
                         "errors": null,
-                        "id": 9,
+                        "id": 8,
                         "input_connections": {
                             "infile": {
-                                "id": 8,
+                                "id": 7,
                                 "output_name": "output_ncbi"
                             }
                         },
@@ -3934,14 +3908,14 @@
                         "when": null,
                         "workflow_outputs": []
                     },
-                    "10": {
+                    "9": {
                         "annotation": "Nest every sample in its own list, so that taxpasta runs once per sample.",
                         "content_id": "__APPLY_RULES__",
                         "errors": null,
-                        "id": 10,
+                        "id": 9,
                         "input_connections": {
                             "input": {
-                                "id": 9,
+                                "id": 8,
                                 "output_name": "outfile"
                             }
                         },
@@ -3974,14 +3948,14 @@
                         "when": null,
                         "workflow_outputs": []
                     },
-                    "11": {
+                    "10": {
                         "annotation": "Convert each mOTUs profile to NCBI taxonomy identifiers with names, ranks and lineages.",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/taxpasta/taxpasta/0.7.0+galaxy0",
                         "errors": null,
-                        "id": 11,
+                        "id": 10,
                         "input_connections": {
                             "infile": {
-                                "id": 10,
+                                "id": 9,
                                 "output_name": "output"
                             },
                             "taxonomy": {
@@ -4024,14 +3998,14 @@
                         "when": null,
                         "workflow_outputs": []
                     },
-                    "12": {
+                    "11": {
                         "annotation": "Join the standardised mOTUs tables of all samples, adding the sample name to every line.",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/nml/collapse_collections/collapse_dataset/5.1.0",
                         "errors": null,
-                        "id": 12,
+                        "id": 11,
                         "input_connections": {
                             "input_list": {
-                                "id": 11,
+                                "id": 10,
                                 "output_name": "tabular_output"
                             }
                         },
@@ -4070,14 +4044,14 @@
                         "when": null,
                         "workflow_outputs": []
                     },
-                    "13": {
+                    "12": {
                         "annotation": "Keep a single header line in the standardised mOTUs table.",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
                         "errors": null,
-                        "id": 13,
+                        "id": 12,
                         "input_connections": {
                             "infile": {
-                                "id": 12,
+                                "id": 11,
                                 "output_name": "output"
                             }
                         },
@@ -4131,14 +4105,14 @@
                             }
                         ]
                     },
-                    "14": {
+                    "13": {
                         "annotation": "Convert the standardised mOTUs table into Krona text input.",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
                         "errors": null,
-                        "id": 14,
+                        "id": 13,
                         "input_connections": {
                             "infile": {
-                                "id": 13,
+                                "id": 12,
                                 "output_name": "outfile"
                             }
                         },
@@ -4177,14 +4151,14 @@
                         "when": null,
                         "workflow_outputs": []
                     },
-                    "15": {
+                    "14": {
                         "annotation": "Percentages of the 10 most abundant mOTUs species per sample, for a MultiQC bar chart.",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
                         "errors": null,
-                        "id": 15,
+                        "id": 14,
                         "input_connections": {
                             "infile": {
-                                "id": 13,
+                                "id": 12,
                                 "output_name": "outfile"
                             }
                         },
@@ -4238,14 +4212,14 @@
                             }
                         ]
                     },
-                    "16": {
+                    "15": {
                         "annotation": "Interactive Krona chart of the mOTUs results of all samples.",
                         "content_id": "toolshed.g2.bx.psu.edu/repos/crs4/taxonomy_krona_chart/taxonomy_krona_chart/2.7.1+galaxy1",
                         "errors": null,
-                        "id": 16,
+                        "id": 15,
                         "input_connections": {
                             "type_of_data|input": {
-                                "id": 14,
+                                "id": 13,
                                 "output_name": "outfile"
                             }
                         },
@@ -4335,9 +4309,9 @@
                 }
             ]
         },
-        "20": {
+        "22": {
             "annotation": "Classify the reads with Kaiju, summarise them per species, standardise the profiles with taxpasta and draw a Krona chart. Runs only when Kaiju is switched on.",
-            "id": 20,
+            "id": 22,
             "input_connections": {
                 "Kaiju database": {
                     "id": 14,
@@ -5083,14 +5057,14 @@
                 }
             ]
         },
-        "21": {
+        "23": {
             "annotation": "Pass the Sylph reports on (empty when Sylph was switched off).",
             "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/pick_value/pick_value/0.2.0",
             "errors": null,
-            "id": 21,
+            "id": 23,
             "input_connections": {
                 "style_cond|type_cond|pick_from_0|value": {
-                    "id": 16,
+                    "id": 18,
                     "output_name": "Sylph taxonomy profiles for MultiQC module"
                 }
             },
@@ -5129,14 +5103,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "22": {
+        "24": {
             "annotation": "Pass the Kraken2 reports on (empty when Kraken2 was switched off).",
             "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/pick_value/pick_value/0.2.0",
             "errors": null,
-            "id": 22,
+            "id": 24,
             "input_connections": {
                 "style_cond|type_cond|pick_from_0|value": {
-                    "id": 17,
+                    "id": 19,
                     "output_name": "Kraken2 reports for MultiQC module"
                 }
             },
@@ -5175,14 +5149,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "23": {
+        "25": {
             "annotation": "Pass the Bracken reports on (empty when Bracken was switched off).",
             "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/pick_value/pick_value/0.2.0",
             "errors": null,
-            "id": 23,
+            "id": 25,
             "input_connections": {
                 "style_cond|type_cond|pick_from_0|value": {
-                    "id": 17,
+                    "id": 19,
                     "output_name": "Bracken reports for MultiQC module"
                 }
             },
@@ -5221,14 +5195,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "24": {
+        "26": {
             "annotation": "Pass the MetaPhlAn reports on (empty when MetaPhlAn was switched off).",
             "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/pick_value/pick_value/0.2.0",
             "errors": null,
-            "id": 24,
+            "id": 26,
             "input_connections": {
                 "style_cond|type_cond|pick_from_0|value": {
-                    "id": 18,
+                    "id": 20,
                     "output_name": "MetaPhlAn profiles for MultiQC module"
                 }
             },
@@ -5267,14 +5241,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "25": {
+        "27": {
             "annotation": "Put the mOTUs summary in a list (empty when mOTUs was switched off).",
             "content_id": "__BUILD_LIST__",
             "errors": null,
-            "id": 25,
+            "id": 27,
             "input_connections": {
                 "datasets_0|input": {
-                    "id": 19,
+                    "id": 21,
                     "output_name": "mOTUs top species for MultiQC custom content"
                 }
             },
@@ -5307,34 +5281,34 @@
             "when": null,
             "workflow_outputs": []
         },
-        "26": {
+        "28": {
             "annotation": "Collect the standardised tables of all classifiers, named after the classifier.",
             "content_id": "__BUILD_LIST__",
             "errors": null,
-            "id": 26,
+            "id": 28,
             "input_connections": {
                 "datasets_0|input": {
-                    "id": 17,
+                    "id": 19,
                     "output_name": "Kraken2 standardised profiles"
                 },
                 "datasets_1|input": {
-                    "id": 17,
+                    "id": 19,
                     "output_name": "Bracken standardised profiles"
                 },
                 "datasets_2|input": {
-                    "id": 18,
+                    "id": 20,
                     "output_name": "MetaPhlAn standardised profiles"
                 },
                 "datasets_3|input": {
-                    "id": 16,
+                    "id": 18,
                     "output_name": "Sylph standardised profiles"
                 },
                 "datasets_4|input": {
-                    "id": 19,
+                    "id": 21,
                     "output_name": "mOTUs standardised profiles"
                 },
                 "datasets_5|input": {
-                    "id": 20,
+                    "id": 22,
                     "output_name": "Kaiju standardised profiles"
                 }
             },
@@ -5367,14 +5341,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "27": {
+        "29": {
             "annotation": "Put the Kaiju summary in a list (empty when Kaiju was switched off).",
             "content_id": "__BUILD_LIST__",
             "errors": null,
-            "id": 27,
+            "id": 29,
             "input_connections": {
                 "datasets_0|input": {
-                    "id": 20,
+                    "id": 22,
                     "output_name": "Kaiju top species for MultiQC custom content"
                 }
             },
@@ -5407,14 +5381,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "28": {
+        "30": {
             "annotation": "Remove empty Sylph reports before MultiQC.",
             "content_id": "__FILTER_NULL__",
             "errors": null,
-            "id": 28,
+            "id": 30,
             "input_connections": {
                 "input": {
-                    "id": 21,
+                    "id": 23,
                     "output_name": "data_param"
                 }
             },
@@ -5447,14 +5421,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "29": {
+        "31": {
             "annotation": "Remove empty Kraken2 reports before MultiQC.",
             "content_id": "__FILTER_NULL__",
             "errors": null,
-            "id": 29,
+            "id": 31,
             "input_connections": {
                 "input": {
-                    "id": 22,
+                    "id": 24,
                     "output_name": "data_param"
                 }
             },
@@ -5487,14 +5461,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "30": {
+        "32": {
             "annotation": "Remove empty Bracken reports before MultiQC.",
             "content_id": "__FILTER_NULL__",
             "errors": null,
-            "id": 30,
+            "id": 32,
             "input_connections": {
                 "input": {
-                    "id": 23,
+                    "id": 25,
                     "output_name": "data_param"
                 }
             },
@@ -5527,14 +5501,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "31": {
+        "33": {
             "annotation": "Remove empty MetaPhlAn reports before MultiQC.",
             "content_id": "__FILTER_NULL__",
             "errors": null,
-            "id": 31,
+            "id": 33,
             "input_connections": {
                 "input": {
-                    "id": 24,
+                    "id": 26,
                     "output_name": "data_param"
                 }
             },
@@ -5567,14 +5541,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "32": {
+        "34": {
             "annotation": "Remove the mOTUs summary when mOTUs was switched off.",
             "content_id": "__FILTER_NULL__",
             "errors": null,
-            "id": 32,
+            "id": 34,
             "input_connections": {
                 "input": {
-                    "id": 25,
+                    "id": 27,
                     "output_name": "output"
                 }
             },
@@ -5614,14 +5588,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "33": {
+        "35": {
             "annotation": "Remove the empty tables of the classifiers that were switched off.",
             "content_id": "__FILTER_NULL__",
             "errors": null,
-            "id": 33,
+            "id": 35,
             "input_connections": {
                 "input": {
-                    "id": 26,
+                    "id": 28,
                     "output_name": "output"
                 }
             },
@@ -5654,14 +5628,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "34": {
+        "36": {
             "annotation": "Remove the Kaiju summary when Kaiju was switched off.",
             "content_id": "__FILTER_NULL__",
             "errors": null,
-            "id": 34,
+            "id": 36,
             "input_connections": {
                 "input": {
-                    "id": 27,
+                    "id": 29,
                     "output_name": "output"
                 }
             },
@@ -5701,14 +5675,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "35": {
+        "37": {
             "annotation": "Join the standardised tables into one table with a classifier column.",
             "content_id": "toolshed.g2.bx.psu.edu/repos/nml/collapse_collections/collapse_dataset/5.1.0",
             "errors": null,
-            "id": 35,
+            "id": 37,
             "input_connections": {
                 "input_list": {
-                    "id": 33,
+                    "id": 35,
                     "output_name": "output"
                 }
             },
@@ -5747,14 +5721,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "36": {
+        "38": {
             "annotation": "Keep a single header line in the combined table.",
             "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
             "errors": null,
-            "id": 36,
+            "id": 38,
             "input_connections": {
                 "infile": {
-                    "id": 35,
+                    "id": 37,
                     "output_name": "output"
                 }
             },
@@ -5808,14 +5782,14 @@
                 }
             ]
         },
-        "37": {
+        "39": {
             "annotation": "Sum the abundances of every classifier and sample up to domain, phylum, class, order, family, genus and species, as counts and percentages.",
             "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
             "errors": null,
-            "id": 37,
+            "id": 39,
             "input_connections": {
                 "infile": {
-                    "id": 36,
+                    "id": 38,
                     "output_name": "outfile"
                 }
             },
@@ -5869,14 +5843,14 @@
                 }
             ]
         },
-        "38": {
+        "40": {
             "annotation": "Tables of percentages from domain to species: one row per taxon, one column per classifier and sample, with the rank in the first column.",
             "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
             "errors": null,
-            "id": 38,
+            "id": 40,
             "input_connections": {
                 "infile": {
-                    "id": 37,
+                    "id": 39,
                     "output_name": "outfile"
                 }
             },
@@ -5915,14 +5889,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "39": {
+        "41": {
             "annotation": "Split the abundance tables into a collection with one table per rank.",
             "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/split_file_on_column/tp_split_on_column/0.6",
             "errors": null,
-            "id": 39,
+            "id": 41,
             "input_connections": {
                 "infile": {
-                    "id": 38,
+                    "id": 40,
                     "output_name": "outfile"
                 }
             },
@@ -5961,14 +5935,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "40": {
+        "42": {
             "annotation": "Remove the rank column, which is the same on every line of a per-rank table.",
             "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
             "errors": null,
-            "id": 40,
+            "id": 42,
             "input_connections": {
                 "infile": {
-                    "id": 39,
+                    "id": 41,
                     "output_name": "split_output"
                 }
             },
@@ -6007,14 +5981,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "41": {
+        "43": {
             "annotation": "Write the classifier on the first header row and the sample on the second.",
             "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
             "errors": null,
-            "id": 41,
+            "id": 43,
             "input_connections": {
                 "infile": {
-                    "id": 40,
+                    "id": 42,
                     "output_name": "outfile"
                 }
             },
@@ -6068,14 +6042,14 @@
                 }
             ]
         },
-        "42": {
+        "44": {
             "annotation": "Per rank, one row per classifier and sample with the 20 most abundant taxa as columns, for the MultiQC tables.",
             "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
             "errors": null,
-            "id": 42,
+            "id": 44,
             "input_connections": {
                 "infile": {
-                    "id": 40,
+                    "id": 42,
                     "output_name": "outfile"
                 }
             },
@@ -6114,14 +6088,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "43": {
+        "45": {
             "annotation": "Per rank, one row per classifier and sample with the 10 most abundant taxa, all other taxa and the unassigned fraction, for the MultiQC bar charts.",
             "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
             "errors": null,
-            "id": 43,
+            "id": 45,
             "input_connections": {
                 "infile": {
-                    "id": 40,
+                    "id": 42,
                     "output_name": "outfile"
                 }
             },
@@ -6160,14 +6134,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "44": {
+        "46": {
             "annotation": "Take the domain table out of the per-rank collection for its own MultiQC section.",
             "content_id": "__EXTRACT_DATASET__",
             "errors": null,
-            "id": 44,
+            "id": 46,
             "input_connections": {
                 "input": {
-                    "id": 42,
+                    "id": 44,
                     "output_name": "outfile"
                 }
             },
@@ -6207,14 +6181,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "45": {
+        "47": {
             "annotation": "Take the phylum table out of the per-rank collection for its own MultiQC section.",
             "content_id": "__EXTRACT_DATASET__",
             "errors": null,
-            "id": 45,
+            "id": 47,
             "input_connections": {
                 "input": {
-                    "id": 42,
+                    "id": 44,
                     "output_name": "outfile"
                 }
             },
@@ -6254,14 +6228,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "46": {
+        "48": {
             "annotation": "Take the class table out of the per-rank collection for its own MultiQC section.",
             "content_id": "__EXTRACT_DATASET__",
             "errors": null,
-            "id": 46,
+            "id": 48,
             "input_connections": {
                 "input": {
-                    "id": 42,
+                    "id": 44,
                     "output_name": "outfile"
                 }
             },
@@ -6301,14 +6275,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "47": {
+        "49": {
             "annotation": "Take the order table out of the per-rank collection for its own MultiQC section.",
             "content_id": "__EXTRACT_DATASET__",
             "errors": null,
-            "id": 47,
+            "id": 49,
             "input_connections": {
                 "input": {
-                    "id": 42,
+                    "id": 44,
                     "output_name": "outfile"
                 }
             },
@@ -6348,14 +6322,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "48": {
+        "50": {
             "annotation": "Take the family table out of the per-rank collection for its own MultiQC section.",
             "content_id": "__EXTRACT_DATASET__",
             "errors": null,
-            "id": 48,
+            "id": 50,
             "input_connections": {
                 "input": {
-                    "id": 42,
+                    "id": 44,
                     "output_name": "outfile"
                 }
             },
@@ -6395,14 +6369,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "49": {
+        "51": {
             "annotation": "Take the genus table out of the per-rank collection for its own MultiQC section.",
             "content_id": "__EXTRACT_DATASET__",
             "errors": null,
-            "id": 49,
+            "id": 51,
             "input_connections": {
                 "input": {
-                    "id": 42,
+                    "id": 44,
                     "output_name": "outfile"
                 }
             },
@@ -6442,14 +6416,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "50": {
+        "52": {
             "annotation": "Take the species table out of the per-rank collection for its own MultiQC section.",
             "content_id": "__EXTRACT_DATASET__",
             "errors": null,
-            "id": 50,
+            "id": 52,
             "input_connections": {
                 "input": {
-                    "id": 42,
+                    "id": 44,
                     "output_name": "outfile"
                 }
             },
@@ -6489,14 +6463,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "51": {
+        "53": {
             "annotation": "Take the domain bar chart data out of the per-rank collection for its own MultiQC section.",
             "content_id": "__EXTRACT_DATASET__",
             "errors": null,
-            "id": 51,
+            "id": 53,
             "input_connections": {
                 "input": {
-                    "id": 43,
+                    "id": 45,
                     "output_name": "outfile"
                 }
             },
@@ -6536,14 +6510,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "52": {
+        "54": {
             "annotation": "Take the phylum bar chart data out of the per-rank collection for its own MultiQC section.",
             "content_id": "__EXTRACT_DATASET__",
             "errors": null,
-            "id": 52,
+            "id": 54,
             "input_connections": {
                 "input": {
-                    "id": 43,
+                    "id": 45,
                     "output_name": "outfile"
                 }
             },
@@ -6583,14 +6557,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "53": {
+        "55": {
             "annotation": "Take the class bar chart data out of the per-rank collection for its own MultiQC section.",
             "content_id": "__EXTRACT_DATASET__",
             "errors": null,
-            "id": 53,
+            "id": 55,
             "input_connections": {
                 "input": {
-                    "id": 43,
+                    "id": 45,
                     "output_name": "outfile"
                 }
             },
@@ -6630,14 +6604,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "54": {
+        "56": {
             "annotation": "Take the order bar chart data out of the per-rank collection for its own MultiQC section.",
             "content_id": "__EXTRACT_DATASET__",
             "errors": null,
-            "id": 54,
+            "id": 56,
             "input_connections": {
                 "input": {
-                    "id": 43,
+                    "id": 45,
                     "output_name": "outfile"
                 }
             },
@@ -6677,14 +6651,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "55": {
+        "57": {
             "annotation": "Take the family bar chart data out of the per-rank collection for its own MultiQC section.",
             "content_id": "__EXTRACT_DATASET__",
             "errors": null,
-            "id": 55,
+            "id": 57,
             "input_connections": {
                 "input": {
-                    "id": 43,
+                    "id": 45,
                     "output_name": "outfile"
                 }
             },
@@ -6724,14 +6698,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "56": {
+        "58": {
             "annotation": "Take the genus bar chart data out of the per-rank collection for its own MultiQC section.",
             "content_id": "__EXTRACT_DATASET__",
             "errors": null,
-            "id": 56,
+            "id": 58,
             "input_connections": {
                 "input": {
-                    "id": 43,
+                    "id": 45,
                     "output_name": "outfile"
                 }
             },
@@ -6771,14 +6745,14 @@
             "when": null,
             "workflow_outputs": []
         },
-        "57": {
+        "59": {
             "annotation": "Take the species bar chart data out of the per-rank collection for its own MultiQC section.",
             "content_id": "__EXTRACT_DATASET__",
             "errors": null,
-            "id": 57,
+            "id": 59,
             "input_connections": {
                 "input": {
-                    "id": 43,
+                    "id": 45,
                     "output_name": "outfile"
                 }
             },
@@ -6818,90 +6792,90 @@
             "when": null,
             "workflow_outputs": []
         },
-        "58": {
+        "60": {
             "annotation": "MultiQC report with the modules of the classifiers that ran and, per rank, an abundance table and a bar chart with one row per classifier and sample.",
             "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc/1.35+galaxy6",
             "errors": null,
-            "id": 58,
+            "id": 60,
             "input_connections": {
                 "results_0|software_cond|input": {
-                    "id": 29,
-                    "output_name": "output"
-                },
-                "results_1|software_cond|input": {
-                    "id": 30,
-                    "output_name": "output"
-                },
-                "results_2|software_cond|input": {
                     "id": 31,
                     "output_name": "output"
                 },
-                "results_3|software_cond|input": {
-                    "id": 28,
-                    "output_name": "output"
-                },
-                "results_4|software_cond|input": {
+                "results_1|software_cond|input": {
                     "id": 32,
                     "output_name": "output"
                 },
-                "results_5|software_cond|input": {
+                "results_2|software_cond|input": {
+                    "id": 33,
+                    "output_name": "output"
+                },
+                "results_3|software_cond|input": {
+                    "id": 30,
+                    "output_name": "output"
+                },
+                "results_4|software_cond|input": {
                     "id": 34,
                     "output_name": "output"
                 },
+                "results_5|software_cond|input": {
+                    "id": 36,
+                    "output_name": "output"
+                },
                 "results_6|software_cond|input": {
-                    "id": 44,
-                    "output_name": "output"
-                },
-                "results_7|software_cond|input": {
-                    "id": 51,
-                    "output_name": "output"
-                },
-                "results_8|software_cond|input": {
-                    "id": 45,
-                    "output_name": "output"
-                },
-                "results_9|software_cond|input": {
-                    "id": 52,
-                    "output_name": "output"
-                },
-                "results_10|software_cond|input": {
                     "id": 46,
                     "output_name": "output"
                 },
-                "results_11|software_cond|input": {
+                "results_7|software_cond|input": {
                     "id": 53,
                     "output_name": "output"
                 },
-                "results_12|software_cond|input": {
+                "results_8|software_cond|input": {
                     "id": 47,
                     "output_name": "output"
                 },
-                "results_13|software_cond|input": {
+                "results_9|software_cond|input": {
                     "id": 54,
                     "output_name": "output"
                 },
-                "results_14|software_cond|input": {
+                "results_10|software_cond|input": {
                     "id": 48,
                     "output_name": "output"
                 },
-                "results_15|software_cond|input": {
+                "results_11|software_cond|input": {
                     "id": 55,
                     "output_name": "output"
                 },
-                "results_16|software_cond|input": {
+                "results_12|software_cond|input": {
                     "id": 49,
                     "output_name": "output"
                 },
-                "results_17|software_cond|input": {
+                "results_13|software_cond|input": {
                     "id": 56,
                     "output_name": "output"
                 },
-                "results_18|software_cond|input": {
+                "results_14|software_cond|input": {
                     "id": 50,
                     "output_name": "output"
                 },
-                "results_19|software_cond|input": {
+                "results_15|software_cond|input": {
                     "id": 57,
+                    "output_name": "output"
+                },
+                "results_16|software_cond|input": {
+                    "id": 51,
+                    "output_name": "output"
+                },
+                "results_17|software_cond|input": {
+                    "id": 58,
+                    "output_name": "output"
+                },
+                "results_18|software_cond|input": {
+                    "id": 52,
+                    "output_name": "output"
+                },
+                "results_19|software_cond|input": {
+                    "id": 59,
                     "output_name": "output"
                 }
             },
