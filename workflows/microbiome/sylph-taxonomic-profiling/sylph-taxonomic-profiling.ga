@@ -1,0 +1,675 @@
+{
+    "a_galaxy_workflow": "true",
+    "annotation": "This workflow performs taxonomic profiling of quality-controlled, host-removed metagenomic short reads with Sylph and sylph-tax, merges the profiles of all samples, converts them to standard columns and generates a Krona chart.",
+    "comments": [],
+    "creator": [
+        {
+            "class": "Person",
+            "identifier": "https://orcid.org/0000-0001-9852-1987",
+            "name": "Bérénice Batut"
+        },
+        {
+            "class": "Person",
+            "name": "Géraldine Piot"
+        },
+        {
+            "class": "Person",
+            "identifier": "https://orcid.org/0000-0002-3602-7884",
+            "name": "Mina Hojat Ansari"
+        },
+        {
+            "class": "Organization",
+            "name": "AuBi (Auvergne Bioinformatique)",
+            "url": "https://mesocentre.uca.fr/projets-associes/plateforme-aubi"
+        },
+        {
+            "class": "Person",
+            "identifier": "https://orcid.org/0000-0001-9047-4215",
+            "name": "Engy Nasr",
+            "url": "https://orcid.org/0000-0001-9047-4215"
+        },
+        {
+            "class": "Person",
+            "identifier": "https://orcid.org/0000-0003-2982-388X",
+            "name": "Paul Zierep"
+        }
+    ],
+    "format-version": "0.1",
+    "license": "MIT",
+    "release": "0.1",
+    "name": "Sylph Taxonomic Profiling",
+    "tags": [
+        "microbiome",
+        "metagenomics",
+        "taxonomy",
+        "name:microgalaxy",
+        "sylph"
+    ],
+    "uuid": "afbb42ad-c210-4b8a-951d-c2a743c520c7",
+    "version": 0,
+    "steps": {
+        "0": {
+            "annotation": "Paired collection (list:paired) of quality-controlled, host-removed metagenomic short reads in fastqsanger or fastqsanger.gz format. The element identifiers are used as sample names.",
+            "content_id": null,
+            "errors": null,
+            "id": 0,
+            "input_connections": {},
+            "inputs": [
+                {
+                    "description": "Paired collection (list:paired) of quality-controlled, host-removed metagenomic short reads in fastqsanger or fastqsanger.gz format. The element identifiers are used as sample names.",
+                    "name": "Metagenomic reads after quality control and host removal"
+                }
+            ],
+            "label": "Metagenomic reads after quality control and host removal",
+            "name": "Input dataset collection",
+            "outputs": [],
+            "position": {
+                "left": 0,
+                "top": 0
+            },
+            "tool_id": null,
+            "tool_state": "{\"optional\": false, \"tag\": null, \"collection_type\": \"list:paired\", \"fields\": null, \"column_definitions\": null}",
+            "tool_version": null,
+            "type": "data_collection_input",
+            "uuid": "f6a626e6-3195-4b11-8f8f-69495b30224f",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "1": {
+            "annotation": "Sylph genome sketch database installed on the Galaxy server.",
+            "content_id": null,
+            "errors": null,
+            "id": 1,
+            "input_connections": {},
+            "inputs": [
+                {
+                    "description": "",
+                    "name": "Sylph database"
+                }
+            ],
+            "label": "Sylph database",
+            "name": "Input parameter",
+            "outputs": [],
+            "position": {
+                "left": 0,
+                "top": 190
+            },
+            "tool_id": null,
+            "tool_state": "{\"validators\": [], \"restrictOnConnections\": true, \"parameter_type\": \"text\", \"optional\": false}",
+            "tool_version": null,
+            "type": "parameter_input",
+            "uuid": "6af15451-0865-4b2e-824e-b2ffa5dd6283",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "2": {
+            "annotation": "sylph-tax metadata matching the Sylph database.",
+            "content_id": null,
+            "errors": null,
+            "id": 2,
+            "input_connections": {},
+            "inputs": [
+                {
+                    "description": "",
+                    "name": "Sylph taxonomy metadata"
+                }
+            ],
+            "label": "Sylph taxonomy metadata",
+            "name": "Input parameter",
+            "outputs": [],
+            "position": {
+                "left": 0,
+                "top": 380
+            },
+            "tool_id": null,
+            "tool_state": "{\"validators\": [], \"restrictOnConnections\": true, \"parameter_type\": \"text\", \"optional\": false}",
+            "tool_version": null,
+            "type": "parameter_input",
+            "uuid": "10086c38-dc60-47a6-b5cb-538c2f96ebe9",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "3": {
+            "annotation": "Estimate the abundance of the database genomes with Sylph (Sylph profile, one row per genome) and add the taxonomy with sylph-tax (taxonomy files per sample and a merged taxonomy profile per sample).",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/sylph_profile/sylph_profile/0.8.1+galaxy1",
+            "errors": null,
+            "id": 3,
+            "input_connections": {
+                "database_select|sylph_database": {
+                    "id": 1,
+                    "output_name": "output"
+                },
+                "database_select|sylph_tax_metadata": {
+                    "id": 2,
+                    "output_name": "output"
+                },
+                "sketch_reads|input": {
+                    "id": 0,
+                    "output_name": "output"
+                }
+            },
+            "inputs": [
+                {
+                    "description": "runtime parameter for tool sylph profile",
+                    "name": "database_select"
+                },
+                {
+                    "description": "runtime parameter for tool sylph profile",
+                    "name": "database_select"
+                },
+                {
+                    "description": "runtime parameter for tool sylph profile",
+                    "name": "sketch_reads"
+                }
+            ],
+            "label": "Profile reads with Sylph",
+            "name": "sylph profile",
+            "outputs": [
+                {
+                    "name": "sylphmpa_files",
+                    "type": "input"
+                },
+                {
+                    "name": "output_sylph_prof",
+                    "type": "tabular"
+                },
+                {
+                    "name": "sylph_merge_tax_out",
+                    "type": "tabular"
+                }
+            ],
+            "position": {
+                "left": 360,
+                "top": 190
+            },
+            "post_job_actions": {
+                "HideDatasetActionsylphmpa_files": {
+                    "action_type": "HideDatasetAction",
+                    "output_name": "sylphmpa_files",
+                    "action_arguments": {}
+                },
+                "HideDatasetActionsylph_merge_tax_out": {
+                    "action_type": "HideDatasetAction",
+                    "output_name": "sylph_merge_tax_out",
+                    "action_arguments": {}
+                },
+                "RenameDatasetActionoutput_sylph_prof": {
+                    "action_type": "RenameDatasetAction",
+                    "output_name": "output_sylph_prof",
+                    "action_arguments": {
+                        "newname": "Sylph profile"
+                    }
+                },
+                "TagDatasetActionoutput_sylph_prof": {
+                    "action_type": "TagDatasetAction",
+                    "output_name": "output_sylph_prof",
+                    "action_arguments": {
+                        "tags": "sylph,profile"
+                    }
+                }
+            },
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/bgruening/sylph_profile/sylph_profile/0.8.1+galaxy1",
+            "tool_shed_repository": {
+                "changeset_revision": "6d7b96dcbdab",
+                "name": "sylph_profile",
+                "owner": "bgruening",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"database_select\": {\"select\": \"cached\", \"__current_case__\": 0, \"sylph_database\": {\"__class__\": \"ConnectedValue\"}, \"sylph_tax_metadata\": {\"__class__\": \"ConnectedValue\"}, \"column\": \"relative_abundance\"}, \"estimate_unknown\": false, \"min_num_kmers\": \"50\", \"sketch_reads\": {\"type_reads\": \"paired_group\", \"__current_case__\": 3, \"input\": {\"__class__\": \"ConnectedValue\"}}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "0.8.1+galaxy1",
+            "type": "tool",
+            "uuid": "3f5e23c0-8434-49f3-ab16-a68d7a2cbba1",
+            "when": null,
+            "workflow_outputs": [
+                {
+                    "label": "Sylph profile",
+                    "output_name": "output_sylph_prof",
+                    "uuid": "e91aeb7b-0d5d-4e38-806a-c83b7d54f771"
+                }
+            ]
+        },
+        "4": {
+            "annotation": "Join the Sylph taxonomy profiles of all samples into one table.",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/collection_column_join/collection_column_join/0.0.3",
+            "errors": null,
+            "id": 4,
+            "input_connections": {
+                "input_tabular": {
+                    "id": 3,
+                    "output_name": "sylph_merge_tax_out"
+                }
+            },
+            "inputs": [],
+            "label": "Merge Sylph tables into one wide table",
+            "name": "Column join",
+            "outputs": [
+                {
+                    "name": "tabular_output",
+                    "type": "tabular"
+                }
+            ],
+            "position": {
+                "left": 720,
+                "top": 190
+            },
+            "post_job_actions": {
+                "RenameDatasetActiontabular_output": {
+                    "action_type": "RenameDatasetAction",
+                    "output_name": "tabular_output",
+                    "action_arguments": {
+                        "newname": "Sylph merged profile"
+                    }
+                },
+                "TagDatasetActiontabular_output": {
+                    "action_type": "TagDatasetAction",
+                    "output_name": "tabular_output",
+                    "action_arguments": {
+                        "tags": "sylph"
+                    }
+                }
+            },
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/collection_column_join/collection_column_join/0.0.3",
+            "tool_shed_repository": {
+                "changeset_revision": "4b00d89e8690",
+                "name": "collection_column_join",
+                "owner": "iuc",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"fill_char\": \"0\", \"has_header\": \"1\", \"identifier_column\": \"1\", \"include_outputs\": null, \"input_tabular\": {\"__class__\": \"ConnectedValue\"}, \"old_col_in_header\": false, \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "0.0.3",
+            "type": "tool",
+            "uuid": "aeb10853-c328-4f78-a1a7-af632b3f8b0d",
+            "when": null,
+            "workflow_outputs": [
+                {
+                    "label": "Sylph merged profile",
+                    "output_name": "tabular_output",
+                    "uuid": "4632af53-8a7d-4c36-90cc-e8042e9991c8"
+                }
+            ]
+        },
+        "5": {
+            "annotation": "Turn the nested sylph-tax files into a flat list named by sample, so MultiQC shows the sample names.",
+            "content_id": "__APPLY_RULES__",
+            "errors": null,
+            "id": 5,
+            "input_connections": {
+                "input": {
+                    "id": 3,
+                    "output_name": "sylphmpa_files"
+                }
+            },
+            "inputs": [],
+            "label": "Name Sylph taxonomy files by sample",
+            "name": "Apply rules",
+            "outputs": [
+                {
+                    "name": "output",
+                    "type": "input"
+                }
+            ],
+            "position": {
+                "left": 720,
+                "top": 500
+            },
+            "post_job_actions": {
+                "RenameDatasetActionoutput": {
+                    "action_type": "RenameDatasetAction",
+                    "output_name": "output",
+                    "action_arguments": {
+                        "newname": "Sylph taxonomy profiles for MultiQC module"
+                    }
+                },
+                "TagDatasetActionoutput": {
+                    "action_type": "TagDatasetAction",
+                    "output_name": "output",
+                    "action_arguments": {
+                        "tags": "sylph,multiqc-module"
+                    }
+                }
+            },
+            "tool_id": "__APPLY_RULES__",
+            "tool_state": "{\"input\": {\"__class__\": \"ConnectedValue\"}, \"rules\": {\"mapping\": [{\"columns\": [0], \"editing\": false, \"type\": \"list_identifiers\"}], \"rules\": [{\"type\": \"add_column_metadata\", \"value\": \"identifier0\"}]}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "1.1.0",
+            "type": "tool",
+            "uuid": "3cbd504f-d3d7-43c9-8177-2836baecac5b",
+            "when": null,
+            "workflow_outputs": [
+                {
+                    "label": "Sylph taxonomy profiles for MultiQC module",
+                    "output_name": "output",
+                    "uuid": "c5f497fc-1e97-432e-a530-ade08b2f3b3b"
+                }
+            ]
+        },
+        "6": {
+            "annotation": "Convert the merged sylph-tax profile into Krona text input.",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/metaphlan2krona/metaphlan2krona/2.6.0.0",
+            "errors": null,
+            "id": 6,
+            "input_connections": {
+                "profile": {
+                    "id": 3,
+                    "output_name": "sylph_merge_tax_out"
+                }
+            },
+            "inputs": [],
+            "label": "Prepare Sylph results for Krona",
+            "name": "Format MetaPhlAn2",
+            "outputs": [
+                {
+                    "name": "krona",
+                    "type": "tabular"
+                }
+            ],
+            "position": {
+                "left": 720,
+                "top": 810
+            },
+            "post_job_actions": {
+                "HideDatasetActionkrona": {
+                    "action_type": "HideDatasetAction",
+                    "output_name": "krona",
+                    "action_arguments": {}
+                }
+            },
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/metaphlan2krona/metaphlan2krona/2.6.0.0",
+            "tool_shed_repository": {
+                "changeset_revision": "fdbd63e92b01",
+                "name": "metaphlan2krona",
+                "owner": "iuc",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"profile\": {\"__class__\": \"ConnectedValue\"}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "2.6.0.0",
+            "type": "tool",
+            "uuid": "cf3df750-06f1-4bde-8734-447d441a2ff0",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "7": {
+            "annotation": "Convert the sylph-tax profiles (GTDB taxonomy) into the same columns as the taxpasta tables.",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
+            "errors": null,
+            "id": 7,
+            "input_connections": {
+                "infile": {
+                    "id": 3,
+                    "output_name": "sylph_merge_tax_out"
+                }
+            },
+            "inputs": [],
+            "label": "Put Sylph results in standard columns",
+            "name": "Text reformatting",
+            "outputs": [
+                {
+                    "name": "outfile",
+                    "type": "input"
+                }
+            ],
+            "position": {
+                "left": 720,
+                "top": 1120
+            },
+            "post_job_actions": {
+                "HideDatasetActionoutfile": {
+                    "action_type": "HideDatasetAction",
+                    "output_name": "outfile",
+                    "action_arguments": {}
+                }
+            },
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
+            "tool_shed_repository": {
+                "changeset_revision": "ab83aa685821",
+                "name": "text_processing",
+                "owner": "bgruening",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"code\": \"# Convert a sylph-tax profile (GTDB taxonomy, cumulative abundances per rank)\\n# into the same columns as the taxpasta tables, keeping species-level rows only.\\nBEGIN {\\n    print \\\"taxonomy_id\\\\tname\\\\trank\\\\tlineage\\\\tid_lineage\\\\trank_lineage\\\\tcount\\\"\\n    r[\\\"d\\\"] = \\\"domain\\\"; r[\\\"p\\\"] = \\\"phylum\\\"; r[\\\"c\\\"] = \\\"class\\\"; r[\\\"o\\\"] = \\\"order\\\"\\n    r[\\\"f\\\"] = \\\"family\\\"; r[\\\"g\\\"] = \\\"genus\\\"; r[\\\"s\\\"] = \\\"species\\\"\\n}\\n/^#/ || $1 == \\\"clade_name\\\" { next }\\n$1 ~ /\\\\|s__[^|]*$/ {\\n    n = split($1, parts, \\\"|\\\")\\n    names = \\\"\\\"; ranks = \\\"\\\"\\n    for (i = 1; i <= n; i++) {\\n        p = substr(parts[i], 1, 1)\\n        nm = substr(parts[i], 4)\\n        names = names (i > 1 ? \\\";\\\" : \\\"\\\") nm\\n        ranks = ranks (i > 1 ? \\\";\\\" : \\\"\\\") r[p]\\n    }\\n    gsub(/\\\\|/, \\\";\\\", $1)\\n    print \\\"gtdb:\\\" substr(parts[n], 4), substr(parts[n], 4), \\\"species\\\", names, $1, ranks, sprintf(\\\"%.0f\\\", $2 * 10000)\\n}\\n\", \"infile\": {\"__class__\": \"ConnectedValue\"}, \"variables\": [], \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "9.5+galaxy3",
+            "type": "tool",
+            "uuid": "e59a9a13-68a7-482f-947f-57205cab72b6",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "8": {
+            "annotation": "Interactive Krona chart of the Sylph results of all samples.",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/crs4/taxonomy_krona_chart/taxonomy_krona_chart/2.7.1+galaxy1",
+            "errors": null,
+            "id": 8,
+            "input_connections": {
+                "type_of_data|input": {
+                    "id": 6,
+                    "output_name": "krona"
+                }
+            },
+            "inputs": [
+                {
+                    "description": "runtime parameter for tool Krona pie chart",
+                    "name": "type_of_data"
+                }
+            ],
+            "label": "Make Sylph Krona chart",
+            "name": "Krona pie chart",
+            "outputs": [
+                {
+                    "name": "output",
+                    "type": "html"
+                }
+            ],
+            "position": {
+                "left": 1080,
+                "top": 810
+            },
+            "post_job_actions": {
+                "RenameDatasetActionoutput": {
+                    "action_type": "RenameDatasetAction",
+                    "output_name": "output",
+                    "action_arguments": {
+                        "newname": "Sylph Krona chart"
+                    }
+                },
+                "TagDatasetActionoutput": {
+                    "action_type": "TagDatasetAction",
+                    "output_name": "output",
+                    "action_arguments": {
+                        "tags": "sylph,krona"
+                    }
+                }
+            },
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/crs4/taxonomy_krona_chart/taxonomy_krona_chart/2.7.1+galaxy1",
+            "tool_shed_repository": {
+                "changeset_revision": "01a54504b6aa",
+                "name": "taxonomy_krona_chart",
+                "owner": "crs4",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"combine_inputs\": false, \"root_name\": \"Root\", \"type_of_data\": {\"type_of_data_selector\": \"text\", \"__current_case__\": 1, \"input\": {\"__class__\": \"ConnectedValue\"}}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "2.7.1+galaxy1",
+            "type": "tool",
+            "uuid": "b2762721-e1cc-4eed-b73d-7b017875d9eb",
+            "when": null,
+            "workflow_outputs": [
+                {
+                    "label": "Sylph Krona chart",
+                    "output_name": "output",
+                    "uuid": "aabbaa4c-f929-47e7-8138-5c3829d9fa99"
+                }
+            ]
+        },
+        "9": {
+            "annotation": "Join the standardised Sylph tables of all samples, adding the sample name to every line.",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/nml/collapse_collections/collapse_dataset/5.1.0",
+            "errors": null,
+            "id": 9,
+            "input_connections": {
+                "input_list": {
+                    "id": 7,
+                    "output_name": "outfile"
+                }
+            },
+            "inputs": [],
+            "label": "Join Sylph results of all samples",
+            "name": "Collapse Collection",
+            "outputs": [
+                {
+                    "name": "output",
+                    "type": "input"
+                }
+            ],
+            "position": {
+                "left": 1080,
+                "top": 1120
+            },
+            "post_job_actions": {
+                "HideDatasetActionoutput": {
+                    "action_type": "HideDatasetAction",
+                    "output_name": "output",
+                    "action_arguments": {}
+                }
+            },
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/nml/collapse_collections/collapse_dataset/5.1.0",
+            "tool_shed_repository": {
+                "changeset_revision": "90981f86000f",
+                "name": "collapse_collections",
+                "owner": "nml",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"filename\": {\"add_name\": true, \"__current_case__\": 0, \"place_name\": \"same_multiple\"}, \"input_list\": {\"__class__\": \"ConnectedValue\"}, \"one_header\": false, \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "5.1.0",
+            "type": "tool",
+            "uuid": "a8f3b8f8-549f-41b3-ab89-4aa7538d6375",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "10": {
+            "annotation": "Keep a single header line in the standardised Sylph table.",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
+            "errors": null,
+            "id": 10,
+            "input_connections": {
+                "infile": {
+                    "id": 9,
+                    "output_name": "output"
+                }
+            },
+            "inputs": [],
+            "label": "Tidy Sylph table header",
+            "name": "Text reformatting",
+            "outputs": [
+                {
+                    "name": "outfile",
+                    "type": "input"
+                }
+            ],
+            "position": {
+                "left": 1440,
+                "top": 1120
+            },
+            "post_job_actions": {
+                "RenameDatasetActionoutfile": {
+                    "action_type": "RenameDatasetAction",
+                    "output_name": "outfile",
+                    "action_arguments": {
+                        "newname": "Sylph standardised profiles"
+                    }
+                },
+                "TagDatasetActionoutfile": {
+                    "action_type": "TagDatasetAction",
+                    "output_name": "outfile",
+                    "action_arguments": {
+                        "tags": "sylph,taxpasta-standardised"
+                    }
+                }
+            },
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
+            "tool_shed_repository": {
+                "changeset_revision": "ab83aa685821",
+                "name": "text_processing",
+                "owner": "bgruening",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"code\": \"BEGIN { print \\\"sample\\ttaxonomy_id\\tname\\trank\\tlineage\\tid_lineage\\trank_lineage\\tcount\\\" }\\n# Drop the header line of every per-sample taxpasta table (the sample name is in column 1)\\n$2 == \\\"taxonomy_id\\\" { next }\\n{ print }\\n\", \"infile\": {\"__class__\": \"ConnectedValue\"}, \"variables\": [], \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "9.5+galaxy3",
+            "type": "tool",
+            "uuid": "2e8422d1-d492-4888-86a8-2522182d8102",
+            "when": null,
+            "workflow_outputs": [
+                {
+                    "label": "Sylph standardised profiles",
+                    "output_name": "outfile",
+                    "uuid": "532190d0-279a-4c32-b10e-095a8b3b15e3"
+                }
+            ]
+        },
+        "11": {
+            "annotation": "Percentages of the 10 most abundant Sylph species per sample, as MultiQC custom content (bar chart).",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
+            "errors": null,
+            "id": 11,
+            "input_connections": {
+                "infile": {
+                    "id": 10,
+                    "output_name": "outfile"
+                }
+            },
+            "inputs": [],
+            "label": "Summarise top Sylph species for MultiQC",
+            "name": "Text reformatting",
+            "outputs": [
+                {
+                    "name": "outfile",
+                    "type": "input"
+                }
+            ],
+            "position": {
+                "left": 1700,
+                "top": 1120
+            },
+            "post_job_actions": {
+                "RenameDatasetActionoutfile": {
+                    "action_type": "RenameDatasetAction",
+                    "output_name": "outfile",
+                    "action_arguments": {
+                        "newname": "Sylph top species for MultiQC custom content"
+                    }
+                },
+                "TagDatasetActionoutfile": {
+                    "action_type": "TagDatasetAction",
+                    "output_name": "outfile",
+                    "action_arguments": {
+                        "tags": "sylph,multiqc-custom"
+                    }
+                }
+            },
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.5+galaxy3",
+            "tool_shed_repository": {
+                "changeset_revision": "ab83aa685821",
+                "name": "text_processing",
+                "owner": "bgruening",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"code\": \"# Bar chart input for MultiQC: one row per sample with the percentage of the\\n# 10 most abundant species (by mean over samples), all other species, the\\n# abundance assigned only above species level, and the unassigned fraction.\\n$1 == \\\"sample\\\" || $8 !~ /^[0-9.eE+-]+$/ { next }\\n{\\n    if (!($1 in tot)) order[++ns] = $1\\n    tot[$1] += $8\\n    if ($2 == \\\"0\\\") cat = \\\"Unassigned\\\"\\n    else if ($4 == \\\"species\\\") { cat = $3; sp[cat] += $8 }\\n    else cat = \\\"Assigned above species level\\\"\\n    v[$1 SUBSEP cat] += $8\\n}\\nEND {\\n    for (k in v) { split(k, a, SUBSEP); if (a[2] in sp) mean[a[2]] += 100 * v[k] / tot[a[1]] / ns }\\n    PROCINFO[\\\"sorted_in\\\"] = \\\"@val_num_desc\\\"\\n    for (t in mean) if (++n <= 10) top[++nt] = t\\n    delete PROCINFO[\\\"sorted_in\\\"]\\n    printf \\\"Sample\\\"\\n    for (i = 1; i <= nt; i++) printf \\\"\\\\t%s\\\", top[i]\\n    printf \\\"\\\\tOther species\\\\tAssigned above species level\\\\tUnassigned\\\\n\\\"\\n    for (j = 1; j <= ns; j++) {\\n        smp = order[j]; t = tot[smp]; other = 0\\n        for (c in sp) { k = smp SUBSEP c; if (k in v) other += v[k] }\\n        printf \\\"%s\\\", smp\\n        for (i = 1; i <= nt; i++) { k = smp SUBSEP top[i]; x = (k in v ? v[k] : 0); other -= x; printf \\\"\\\\t%.4f\\\", 100 * x / t }\\n        printf \\\"\\\\t%.4f\\\\t%.4f\\\\t%.4f\\\\n\\\", 100 * other / t, 100 * v[smp SUBSEP \\\"Assigned above species level\\\"] / t, 100 * v[smp SUBSEP \\\"Unassigned\\\"] / t\\n    }\\n}\\n\", \"infile\": {\"__class__\": \"ConnectedValue\"}, \"variables\": [], \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "9.5+galaxy3",
+            "type": "tool",
+            "uuid": "1c092574-0d9b-4158-bdca-f10264002744",
+            "when": null,
+            "workflow_outputs": [
+                {
+                    "label": "Sylph top species for MultiQC custom content",
+                    "output_name": "outfile",
+                    "uuid": "6ce77191-b36f-4334-977b-60d995e2e91f"
+                }
+            ]
+        }
+    }
+}
