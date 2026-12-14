@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5] - 2026-12-14
+
+### Automatic update
+- `toolshed.g2.bx.psu.edu/repos/iuc/fastp/fastp/1.4.0+galaxy0` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/fastp/fastp/1.4.0+galaxy1`
+- `toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc/1.35+galaxy5` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc/1.35+galaxy8`
+- `toolshed.g2.bx.psu.edu/repos/iuc/collection_column_join/collection_column_join/0.0.3` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/collection_column_join/collection_column_join/0.0.3+galaxy1`
+
 ## [0.4] - 2026-10-23
 
 ### Automatic update
