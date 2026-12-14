@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.11] - 2026-12-14
+
+### Automatic update
+- `toolshed.g2.bx.psu.edu/repos/iuc/staramr/staramr_search/0.12.3+galaxy0` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/staramr/staramr_search/0.12.3+galaxy1`
+- `toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_replace_in_line/9.11+galaxy0` was updated to `toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_replace_in_line/9.12+galaxy0`
+- `toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc/1.35+galaxy5` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc/1.35+galaxy8`
+
 ## [1.1.10] - 2026-10-26
 
 ### Automatic update
