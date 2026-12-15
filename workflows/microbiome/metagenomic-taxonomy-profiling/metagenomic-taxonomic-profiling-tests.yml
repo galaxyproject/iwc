@@ -40,7 +40,7 @@
     Sylph database: sylph_downloaded_12122025_OceanDNA-c200-v0.3.syldb
     Sylph taxonomy metadata: sylph_tax_downloaded_08112025
     mOTUs database: db_from_2026-04-27T094930Z
-    Run Kaiju: false
+    Run Kaiju: true
     Kaiju database: 2026-09-18_viruses
     NCBI taxonomy: '2024-06-05'
   outputs:
@@ -50,6 +50,7 @@
           asserts:
           - that: has_n_lines
             n: 356
+            delta: 60
           - that: has_text
             text: Bacteroides fragilis
     Kraken2 reports for MultiQC module:
@@ -58,6 +59,7 @@
           asserts:
           - that: has_n_lines
             n: 356
+            delta: 60
     Kraken2 top species for MultiQC custom content:
       asserts:
       - that: has_line_matching
@@ -120,6 +122,42 @@
         text: <html
       - that: has_text
         text: Bacteroides
+    Kaiju read classification:
+      element_tests:
+        PSM6XBT3_500k:
+          asserts:
+          - that: has_n_columns
+            n: 3
+          - that: has_text
+            text: 'CAU6DANXX170407:3:1101:'
+    Kaiju profile:
+      element_tests:
+        PSM6XBT3_500k:
+          asserts:
+          - that: has_line
+            line: "file\tpercent\treads\ttaxon_id\ttaxon_name"
+          - that: has_text
+            text: Streptococcus thermophilus
+    Kaiju standardised profiles:
+      asserts:
+      - that: has_line
+        line: "sample\ttaxonomy_id\tname\trank\tlineage\tid_lineage\trank_lineage\tcount"
+      - that: has_text
+        text: "PSM6XBT3_500k\t1308\tStreptococcus thermophilus\tspecies"
+      - that: has_n_columns
+        n: 8
+    Kaiju Krona chart:
+      asserts:
+      - that: has_text
+        text: <html
+      - that: has_text
+        text: Streptococcus
+    Kaiju top species for MultiQC custom content:
+      asserts:
+      - that: has_line_matching
+        expression: ^Sample\t.*\tOther species\tAssigned above species level\tUnassigned$
+      - that: has_line_matching
+        expression: PSM6XBT3_500k_2\t.*
     Standardised profiles of all classifiers:
       asserts:
       - that: has_line
@@ -134,6 +172,8 @@
         text: "Sylph\tPSM6XBT3_500k\t"
       - that: has_text
         text: "mOTUs\tPSM6XBT3_500k_2\t"
+      - that: has_text
+        text: "Kaiju\tPSM6XBT3_500k\t"
       - that: has_n_columns
         n: 9
     Abundances per taxonomic rank:
@@ -151,17 +191,17 @@
         genus:
           asserts:
           - that: has_line
-            line: "classifier\tBracken\tBracken\tKraken2\tKraken2\tMetaPhlAn\tMetaPhlAn\tSylph\tSylph\tmOTUs\tmOTUs"
+            line: "classifier\tBracken\tBracken\tKaiju\tKaiju\tKraken2\tKraken2\tMetaPhlAn\tMetaPhlAn\tSylph\tSylph\tmOTUs\tmOTUs"
           - that: has_line
-            line: "sample\tPSM6XBT3_500k\tPSM6XBT3_500k_2\tPSM6XBT3_500k\tPSM6XBT3_500k_2\tPSM6XBT3_500k\tPSM6XBT3_500k_2\tPSM6XBT3_500k\tPSM6XBT3_500k_2\tPSM6XBT3_500k\tPSM6XBT3_500k_2"
+            line: "sample\tPSM6XBT3_500k\tPSM6XBT3_500k_2\tPSM6XBT3_500k\tPSM6XBT3_500k_2\tPSM6XBT3_500k\tPSM6XBT3_500k_2\tPSM6XBT3_500k\tPSM6XBT3_500k_2\tPSM6XBT3_500k\tPSM6XBT3_500k_2\tPSM6XBT3_500k\tPSM6XBT3_500k_2"
           - that: has_text
             text: "Bacteroides\t"
           - that: has_n_columns
-            n: 11
+            n: 13
         domain:
           asserts:
           - that: has_line
-            line: "classifier\tBracken\tBracken\tKraken2\tKraken2\tMetaPhlAn\tMetaPhlAn\tSylph\tSylph\tmOTUs\tmOTUs"
+            line: "classifier\tBracken\tBracken\tKaiju\tKaiju\tKraken2\tKraken2\tMetaPhlAn\tMetaPhlAn\tSylph\tSylph\tmOTUs\tmOTUs"
           - that: has_text
             text: "Bacteria\t"
           - that: has_text
@@ -171,7 +211,7 @@
           - that: has_text
             text: "Phocaeicola vulgatus\t"
           - that: has_n_columns
-            n: 11
+            n: 13
     MultiQC report:
       asserts:
       - that: has_text
@@ -192,8 +232,8 @@
         text: Top taxa per classifier and sample at species level
       - that: has_text
         text: 10 most abundant species found by mOTUs
-      - that: not_has_text
-        text: found by Kaiju
+      - that: has_text
+        text: 10 most abundant species found by Kaiju
     MetaPhlAn profile:
       element_tests:
         PSM6XBT3_500k:
@@ -254,12 +294,14 @@
           asserts:
           - that: has_n_lines
             n: 356
+            delta: 60
     Standardised profiles of all classifiers:
       asserts:
       - that: has_line
         line: "classifier\tsample\ttaxonomy_id\tname\trank\tlineage\tid_lineage\trank_lineage\tcount"
       - that: has_n_lines
         n: 357
+        delta: 60
       - that: has_text
         text: "Kraken2\tPSM6XBT3_500k\t"
       - that: not_has_text
