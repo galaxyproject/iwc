@@ -46,6 +46,14 @@ def test_subworkflows_are_inlined(name):
     workflow_to_mermaid_diagrams(workflow)
 
 
+def test_linked_subworkflow_is_drawn_as_one_step():
+    # A step linked by TRS URL has no embedded "subworkflow" to descend into
+    workflow = load_native_workflow(str(DATA / "linked.ga"))
+    diagrams = workflow_to_mermaid_diagrams(workflow)
+    assert list(diagrams) == ["Linked subworkflow fixture"]
+    assert '1["🛠️ linked workflow"]@{ shape: subprocess }' in diagrams["Linked subworkflow fixture"]
+
+
 @pytest.fixture
 def output_dir(tmp_path):
     out = tmp_path / "out"
