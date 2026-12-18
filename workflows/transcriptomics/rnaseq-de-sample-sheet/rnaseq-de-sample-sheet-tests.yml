@@ -208,7 +208,7 @@
       asserts:
       - that: has_text_matching
         expression: "YML123C\t122.984408[0-9]*\t-1.95380[0-9]*\t0.25691[0-9]*\t-7.6048[0-9]*\t2.853[0-9]*e-14\t7.906[0-9]*e-11\tchrXIII\t24036\t25800\t-\tprotein_coding\tPHO84"
-- doc: Primary factor with three levels (wt, mut, mut2) and a target level, mut vs wt. The mut2 sample is left out of the analysis
+- doc: Primary factor with three levels (wt, mut, mut2) and a target level, mut vs wt. The mut2 sample stays in the model
   job:
     Count tables:
       class: Collection
@@ -257,26 +257,28 @@
       - hash_function: SHA-1
         hash_value: afc40f49d008ba2a68b0ee0db130669b07cd445e
       filetype: gtf
-    Adjusted p-value threshold: 0.1
+    Adjusted p-value threshold: 0.2
     log2 fold change threshold: 0.5
   outputs:
     Annotated DESeq2 results table:
       asserts:
       - that: has_text_matching
-        expression: "YML123C\t150.04474[0-9]*\t-1.99803[0-9]*\t0.37107[0-9]*\t-5.3843[0-9]*\t7.268[0-9]*e-08\t0.000411[0-9]*\tchrXIII\t24036\t25800\t-\tprotein_coding\tPHO84"
+        expression: "YML123C\t122.984408[0-9]*\t-2.00485[0-9]*\t0.42103[0-9]*\t-4.7616[0-9]*\t1.919[0-9]*e-06\t0.01100[0-9]*\tchrXIII\t24036\t25800\t-\tprotein_coding\tPHO84"
     Significantly differentially expressed genes:
       asserts:
       - that: has_text
         text: "PHO84"
+      - that: has_text
+        text: "YPL019C"
       - that: not_has_text
-        text: "TEF4"
+        text: "YLR249W"
     DESeq2 Normalized Counts:
       asserts:
       - that: has_text_matching
-        expression: "YML123C\t215.737[0-9]*\t184.387[0-9]*\t50.009[0-9]*\n"
-      - that: not_has_text
+        expression: "YML123C\t210.500[0-9]*\t180.363[0-9]*\t48.640[0-9]*\t52.433[0-9]*"
+      - that: has_text
         text: "SRR5085170"
-- doc: Model coefficient given by name. Condition_mut_vs_wt is the coefficient of the default contrast of the two-factor design, so the results are the same as in that test
+- doc: Model coefficient given by name, on a primary factor with three levels and without a target level. Reports mut2 vs wt, so the results differ from the target level test
   job:
     Count tables:
       class: Collection
@@ -312,11 +314,11 @@
         filetype: tabular
     Sample sheet:
       class: File
-      path: test-data/sample_sheet.tabular
+      path: test-data/sample_sheet_three_levels.tabular
       filetype: tabular
-    DESeq2 design formula: "~ Batch_1 + Condition"
+    DESeq2 design formula: "~ Condition"
     Reference level: wt
-    Model coefficient: Condition_mut_vs_wt
+    Model coefficient: Condition_mut2_vs_wt
     Count tables have header: true
     Gene annotation:
       class: File
@@ -331,16 +333,16 @@
     Annotated DESeq2 results table:
       asserts:
       - that: has_text_matching
-        expression: "YML123C\t122.984408[0-9]*\t-1.95343[0-9]*\t0.31424[0-9]*\t-6.2163[0-9]*\t5.089[0-9]*e-10\t5.725[0-9]*e-07\tchrXIII\t24036\t25800\t-\tprotein_coding\tPHO84"
-      - that: has_text_matching
-        expression: "YKL081W\t264.71703[0-9]*\t-0.59027[0-9]*\t0.21026[0-9]*\t-2.8073[0-9]*\t0.00499[0-9]*\t0.3768[0-9]*\t"
+        expression: "YML123C\t122.984408[0-9]*\t-1.89653[0-9]*\t0.43677[0-9]*\t-4.3421[0-9]*\t1.411[0-9]*e-05\t0.04045[0-9]*\tchrXIII\t24036\t25800\t-\tprotein_coding\tPHO84"
     Significantly differentially expressed genes:
       asserts:
       - that: has_text
         text: "PHO84"
+      - that: has_text
+        text: "YLR249W"
       - that: not_has_text
-        text: "TEF4"
+        text: "YPL019C"
     DESeq2 Normalized Counts:
       asserts:
       - that: has_text_matching
-        expression: "YML123C\t210.500[0-9]*\t48.640[0-9]*\t180.363[0-9]*\t52.433[0-9]*"
+        expression: "YML123C\t210.500[0-9]*\t180.363[0-9]*\t48.640[0-9]*\t52.433[0-9]*"
