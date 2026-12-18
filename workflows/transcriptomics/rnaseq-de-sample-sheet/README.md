@@ -46,7 +46,7 @@ This workflow runs a DESeq2 differential expression analysis on per-sample count
 - The results table is annotated with gene positions, biotypes and gene symbols from the GTF.
 - The annotated results table is filtered with the adjusted p-value and log2 fold change thresholds.
 - A volcano plot is generated highlighting the top 10 significantly differentially expressed genes.
-- A heatmap of log-transformed normalized counts and a heatmap of Z-scores are generated for the significantly differentially expressed genes.
+- A heatmap of log-transformed normalized counts and a heatmap of Z-scores are generated for the significantly differentially expressed genes. Both are skipped when fewer than two genes pass the thresholds.
 
 ## Outputs
 
@@ -55,7 +55,7 @@ This workflow runs a DESeq2 differential expression analysis on per-sample count
 - **DESeq2 Normalized Counts**: Normalized counts of all genes in all samples.
 - **DESeq2 Plots**: DESeq2 diagnostic plots (PDF).
 - **Volcano Plot of DE genes**: Volcano plot of the DESeq2 results.
-- **Heatmap of log transformed normalized counts** and **Heatmap of Z-scores**: Heatmaps of the significantly differentially expressed genes.
+- **Heatmap of log transformed normalized counts** and **Heatmap of Z-scores**: Heatmaps of the significantly differentially expressed genes. Not drawn when there are fewer than two of them.
 
 The datasets in the history are named after these outputs.
 

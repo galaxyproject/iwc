@@ -30,7 +30,7 @@
     "license": "MIT",
     "name": "RNA-Seq Differential Expression Analysis from a Sample Sheet with Visualization",
     "report": {
-        "markdown": "# Differential expression report\n\nThe count tables were tested for differential expression with DESeq2. This report shows the results that are usually looked at first. All other outputs are in the history.\n\n## Samples\n\nThe sample sheet as it was used by DESeq2. The design formula, the reference level, the target level and the model coefficient are listed under \"Inputs and parameters of this run\" at the end of this report.\n\n```galaxy\nhistory_dataset_as_table(input=\"Sample sheet\", compact=true, show_column_headers=false)\n```\n\n## Differential expression\n\n### Significantly differentially expressed genes\n\nGenes that pass both the adjusted p-value and the log2 fold change threshold. A positive log2 fold change means higher expression than in the reference level, unless a model coefficient was set: the fold change is then the value of that coefficient.\n\n```galaxy\nhistory_dataset_as_table(output=\"Significantly differentially expressed genes\", compact=true, show_column_headers=false)\n```\n\n```galaxy\nhistory_dataset_link(output=\"Annotated DESeq2 results table\", label=\"DESeq2 results for all genes\")\n```\n\n### Volcano plot\n\n```galaxy\nhistory_dataset_display(output=\"Volcano Plot of DE genes\")\n```\n\n### Heatmap of the significantly differentially expressed genes\n\nZ-scores of the normalized counts, per gene.\n\n```galaxy\nhistory_dataset_display(output=\"Heatmap of Z-scores\")\n```\n\n### More results\n\n```galaxy\nhistory_dataset_link(output=\"DESeq2 Plots\", label=\"DESeq2 diagnostic plots: PCA / sample distances / dispersion estimates / MA plot\")\n```\n\n```galaxy\nhistory_dataset_link(output=\"Heatmap of log transformed normalized counts\", label=\"Heatmap of log transformed normalized counts\")\n```\n\n```galaxy\nhistory_dataset_link(output=\"DESeq2 Normalized Counts\", label=\"Normalized counts of all genes\")\n```\n\n## About this run\n\n```galaxy\ninvocation_inputs(collapse=\"Inputs and parameters of this run\")\n```\n\n```galaxy\ninvocation_outputs(collapse=\"All outputs\")\n```\n\n```galaxy\nworkflow_display(collapse=\"Workflow steps\")\n```\n"
+        "markdown": "# Differential expression report\n\nThe count tables were tested for differential expression with DESeq2. This report shows the results that are usually looked at first. All other outputs are in the history.\n\n## Samples\n\nThe sample sheet as it was used by DESeq2. The design formula, the reference level, the target level and the model coefficient are listed under \"Inputs and parameters of this run\" at the end of this report.\n\n```galaxy\nhistory_dataset_as_table(input=\"Sample sheet\", compact=true, show_column_headers=false)\n```\n\n## Differential expression\n\n### Significantly differentially expressed genes\n\nGenes that pass both the adjusted p-value and the log2 fold change threshold. A positive log2 fold change means higher expression than in the reference level, unless a model coefficient was set: the fold change is then the value of that coefficient.\n\n```galaxy\nhistory_dataset_as_table(output=\"Significantly differentially expressed genes\", compact=true, show_column_headers=false)\n```\n\n```galaxy\nhistory_dataset_link(output=\"Annotated DESeq2 results table\", label=\"DESeq2 results for all genes\")\n```\n\n### Volcano plot\n\n```galaxy\nhistory_dataset_display(output=\"Volcano Plot of DE genes\")\n```\n\n### Heatmap of the significantly differentially expressed genes\n\nZ-scores of the normalized counts, per gene. The heatmaps need at least two significantly differentially expressed genes. With fewer genes they are not drawn, and the box below shows `null`.\n\n```galaxy\nhistory_dataset_display(output=\"Heatmap of Z-scores\")\n```\n\n### More results\n\n```galaxy\nhistory_dataset_link(output=\"DESeq2 Plots\", label=\"DESeq2 diagnostic plots: PCA / sample distances / dispersion estimates / MA plot\")\n```\n\n```galaxy\nhistory_dataset_link(output=\"Heatmap of log transformed normalized counts\", label=\"Heatmap of log transformed normalized counts\")\n```\n\n```galaxy\nhistory_dataset_link(output=\"DESeq2 Normalized Counts\", label=\"Normalized counts of all genes\")\n```\n\n## About this run\n\n```galaxy\ninvocation_inputs(collapse=\"Inputs and parameters of this run\")\n```\n\n```galaxy\ninvocation_outputs(collapse=\"All outputs\")\n```\n\n```galaxy\nworkflow_display(collapse=\"Workflow steps\")\n```\n"
     },
     "steps": {
         "0": {
@@ -1098,6 +1098,10 @@
                 "input1": {
                     "id": 23,
                     "output_name": "out_file1"
+                },
+                "when": {
+                    "id": 28,
+                    "output_name": "boolean_param"
                 }
             },
             "inputs": [],
@@ -1110,7 +1114,7 @@
                 }
             ],
             "position": {
-                "left": 2874.905386062883,
+                "left": 3440,
                 "top": 454.7381454908998
             },
             "post_job_actions": {
@@ -1134,7 +1138,7 @@
             "tool_version": "3.3.0+galaxy0",
             "type": "tool",
             "uuid": "84654839-b221-4f62-a43e-3d4d3245f071",
-            "when": null,
+            "when": "$(inputs.when)",
             "workflow_outputs": [
                 {
                     "label": "Heatmap of log transformed normalized counts",
@@ -1152,6 +1156,10 @@
                 "input1": {
                     "id": 23,
                     "output_name": "out_file1"
+                },
+                "when": {
+                    "id": 28,
+                    "output_name": "boolean_param"
                 }
             },
             "inputs": [],
@@ -1164,7 +1172,7 @@
                 }
             ],
             "position": {
-                "left": 2899.706231952903,
+                "left": 3440,
                 "top": 852.4572467969889
             },
             "post_job_actions": {
@@ -1188,7 +1196,7 @@
             "tool_version": "3.3.0+galaxy0",
             "type": "tool",
             "uuid": "30bf9715-9509-42f8-8a2a-993fc43890b7",
-            "when": null,
+            "when": "$(inputs.when)",
             "workflow_outputs": [
                 {
                     "label": "Heatmap of Z-scores",
@@ -1221,6 +1229,92 @@
             "tool_version": null,
             "type": "parameter_input",
             "uuid": "dd073b83-e622-45f0-ba06-953cd9acd9c9",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "27": {
+            "annotation": "A heatmap needs at least two genes. Returns true if the table has a header line and at least two genes, otherwise false.",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.12+galaxy0",
+            "errors": null,
+            "id": 27,
+            "input_connections": {
+                "infile": {
+                    "id": 23,
+                    "output_name": "out_file1"
+                }
+            },
+            "inputs": [],
+            "label": "Check for at least two significant genes",
+            "name": "Text reformatting",
+            "outputs": [
+                {
+                    "name": "outfile",
+                    "type": "input"
+                }
+            ],
+            "position": {
+                "left": 2850,
+                "top": 650
+            },
+            "post_job_actions": {
+                "HideDatasetActionoutfile": {
+                    "action_arguments": {},
+                    "action_type": "HideDatasetAction",
+                    "output_name": "outfile"
+                }
+            },
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.12+galaxy0",
+            "tool_shed_repository": {
+                "changeset_revision": "54b63b99ef63",
+                "name": "text_processing",
+                "owner": "bgruening",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"code\": \"END{print (NR > 2 ? \\\"true\\\" : \\\"false\\\")}\", \"infile\": {\"__class__\": \"ConnectedValue\"}, \"variables\": [], \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "9.12+galaxy0",
+            "type": "tool",
+            "uuid": "8ea22227-544e-4bea-8818-634140d49ce4",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "28": {
+            "annotation": "Skips the heatmap steps when there are fewer than two significant genes.",
+            "content_id": "param_value_from_file",
+            "errors": null,
+            "id": 28,
+            "input_connections": {
+                "input1": {
+                    "id": 27,
+                    "output_name": "outfile"
+                }
+            },
+            "inputs": [],
+            "label": "Draw the heatmaps?",
+            "name": "Parse parameter value",
+            "outputs": [
+                {
+                    "name": "boolean_param",
+                    "type": "expression.json"
+                }
+            ],
+            "position": {
+                "left": 3140,
+                "top": 650
+            },
+            "post_job_actions": {
+                "HideDatasetActionboolean_param": {
+                    "action_arguments": {},
+                    "action_type": "HideDatasetAction",
+                    "output_name": "boolean_param"
+                }
+            },
+            "tool_id": "param_value_from_file",
+            "tool_state": "{\"input1\": {\"__class__\": \"ConnectedValue\"}, \"param_type\": \"boolean\", \"remove_newlines\": true, \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "0.1.0",
+            "type": "tool",
+            "uuid": "a74b1575-9e04-40c0-bc3d-55c59d1fea98",
             "when": null,
             "workflow_outputs": []
         }
