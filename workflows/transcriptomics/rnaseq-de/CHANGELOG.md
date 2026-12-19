@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.13] - 2026-12-19
+
+### Manual update
+- Skip the two heatmap steps when fewer than two genes pass the adjusted p-value and log2 fold change thresholds. Both steps failed in that case.
+- Pin `volcanoplot` and `ggplot2_heatmap2` to installable Tool Shed revisions. The tool versions are unchanged.
+
 ## [0.12] - 2026-08-24
 
 ### Automatic update

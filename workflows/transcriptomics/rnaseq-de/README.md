@@ -20,4 +20,4 @@ This workflow works only with an experimental setup containing exactly 2 conditi
 - The results table is annotated with gene positions, biotypes, gene symbols.
 - The annotated results table is further filtered with the input adjusted p-value and log2 fold change thresholds.
 - A valcano plot is generated with top 10 significantly differentially expressed genes.
-- A heatmap of log trasformed normalized counts and another heatmap of Z-scores is generated.
+- A heatmap of log trasformed normalized counts and another heatmap of Z-scores is generated. Both need at least two significantly differentially expressed genes and are skipped when fewer pass the thresholds.
