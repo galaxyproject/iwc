@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.5] - 2026-12-21
+
+### Automatic update
+- `toolshed.g2.bx.psu.edu/repos/iuc/anndata_manipulate/anndata_manipulate/0.10.9+galaxy2` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/anndata_manipulate/anndata_manipulate/0.14.0+galaxy0`
+- `toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_find_and_replace/9.11+galaxy0` was updated to `toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_find_and_replace/9.12+galaxy0`
+
 ## [0.1.4] - 2026-10-19
 
 ### Automatic update
