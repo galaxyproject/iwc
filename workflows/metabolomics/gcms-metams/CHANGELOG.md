@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4] - 2026-12-21
+
+### Automatic update
+- `toolshed.g2.bx.psu.edu/repos/lecorguille/xcms_xcmsset/abims_xcms_xcmsSet/3.12.0+galaxy4` was updated to `toolshed.g2.bx.psu.edu/repos/lecorguille/xcms_xcmsset/abims_xcms_xcmsSet/3.12.0+galaxy5`
+- `toolshed.g2.bx.psu.edu/repos/lecorguille/xcms_plot_chromatogram/xcms_plot_chromatogram/3.12.0+galaxy4` was updated to `toolshed.g2.bx.psu.edu/repos/lecorguille/xcms_plot_chromatogram/xcms_plot_chromatogram/3.12.0+galaxy5`
+- `toolshed.g2.bx.psu.edu/repos/lecorguille/xcms_merge/xcms_merge/3.12.0+galaxy4` was updated to `toolshed.g2.bx.psu.edu/repos/lecorguille/xcms_merge/xcms_merge/3.12.0+galaxy5`
+- `toolshed.g2.bx.psu.edu/repos/ethevenot/checkformat/checkFormat/4.0.0+galaxy0` was updated to `toolshed.g2.bx.psu.edu/repos/ethevenot/checkformat/checkFormat/4.0.0+galaxy1`
+
 ## [0.3] - 2026-07-27
 
 ### Automatic update
