@@ -74,7 +74,8 @@ def workflow_to_mermaid_diagrams(workflow, workflows=None):
             for ic in input_connection:
                 mermaid_diagram.append(f"{ic['id']} --> {step_id}")
 
-        if step["type"] == "subworkflow":
+        # Linked subworkflows (content_source url/trs_url) have no embedded definition to render.
+        if step["type"] == "subworkflow" and "subworkflow" in step:
             workflow_to_mermaid_diagrams(step["subworkflow"], workflows=workflows)
 
     workflows[workflow["name"]] = "\n".join(mermaid_diagram)
