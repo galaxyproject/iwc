@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.13] - 2026-12-19
+
+### Manual update
+- Skip the two heatmap steps when fewer than two genes pass the adjusted p-value and log2 fold change thresholds. Both steps failed in that case.
+- Pin `ggplot2_heatmap2` to an installable Tool Shed revision of the same version.
+
+### Automatic update
+- `toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_text_file_with_recurring_lines/9.11+galaxy0` was updated to `toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_text_file_with_recurring_lines/9.12+galaxy0`
+- `toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2/2.11.40.8+galaxy4` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2/2.11.40.8+galaxy8`
+- `toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_sed_tool/9.11+galaxy0` was updated to `toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_sed_tool/9.12+galaxy0`
+- `toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.11+galaxy0` was updated to `toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.12+galaxy0`
+- `toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_cat/9.11+galaxy0` was updated to `toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_cat/9.12+galaxy0`
+- `toolshed.g2.bx.psu.edu/repos/iuc/volcanoplot/volcanoplot/4.0.3+galaxy0` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/volcanoplot/volcanoplot/4.0.5+galaxy0`
+
 ## [0.12] - 2026-08-24
 
 ### Automatic update
