@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.14] - 2026-11-30
+
+### Automatic update
+- `toolshed.g2.bx.psu.edu/repos/iuc/fastp/fastp/1.4.0+galaxy0` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/fastp/fastp/1.4.0+galaxy1`
+
 ## [1.1.13] - 2026-10-19
 
 ### Automatic update
