@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.18] - 2026-12-28
+
+### Automatic update
+- `toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc/1.35+galaxy8` was updated to `toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc/1.35+galaxy9`
+
 ## [0.17] - 2026-12-14
 
 ### Automatic update
